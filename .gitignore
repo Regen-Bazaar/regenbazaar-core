@@ -1,0 +1,11 @@
+node_modules/
+lib/
+out/
+cache/
+broadcast/
+rollback/
+.env
+.env.*
+!.env.example
+.DS_Store
+slither.sarif
