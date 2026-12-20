@@ -1,0 +1,14 @@
+{
+  "name": "@regenbazaar/impact-engine",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Regen Bazaar's impact scoring: Impact Value, proof levels and first-sale price. No dependencies.",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "engines": { "node": ">=22.6" },
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "example": "node --experimental-strip-types examples/recompute.ts"
+  }
+}

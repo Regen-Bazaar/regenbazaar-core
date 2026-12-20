@@ -1,2 +1,123 @@
-# regenbazaar-core
-Open-source core of Regen Bazaar: smart contracts, impact scoring formula and methodology for tokenized real-world impact (tRWI)
+<h1 align="center">Regen Bazaar core</h1>
+<p align="center"><b>The smart contracts and the scoring formula behind Regen Bazaar, a marketplace for tokenized real-world impact.</b></p>
+<p align="center">
+  <a href="https://app.regenbazaar.com"><b>App</b></a> ·
+  <a href="https://app.regenbazaar.com/guide">Guide</a> ·
+  <a href="https://app.regenbazaar.com/methodology">How impact is scored</a> ·
+  <a href="#contracts">Contracts</a> ·
+  <a href="#recompute-a-score">Recompute a score</a>
+</p>
+
+On Regen Bazaar an impact creator (a foundation, a community or one person) describes work already done, such as a beach
+cleanup or a class for children. A validator checks the proof, and the impact is sold in 100 editions called tRWI
+(tokenized real-world impact). The contracts here take the payment, issue the editions and pay the people who did the
+work. The formula here gives the impact its score, the Impact Value (IV), and its first-sale price.
+
+With this repository you can read the contracts and the formula, run their tests and recompute a score. The app built
+around this core (site, proof checks, partner programme) is developed in a private repository. It is a public beta on test
+networks, and buyers pay in test tokens.
+
+## What is here
+
+| Folder | What | Licence |
+|---|---|---|
+| [`packages/contracts`](packages/contracts) | Solidity contracts of all generations, tests, ABIs, deployed addresses | [MIT](LICENSE-MIT) |
+| [`packages/impact-engine`](packages/impact-engine) | Impact Value, proof levels, price. TypeScript, no dependencies | [AGPL-3.0-or-later](LICENSE-AGPL-3.0) |
+| [`packages/impact-engine/methodology`](packages/impact-engine/methodology) | The methodology in words: [v0.2](packages/impact-engine/methodology/v0.2.md), a [card for each of the 34 actions](packages/impact-engine/methodology/cards/README.md), [changelog](packages/impact-engine/methodology/CHANGELOG.md) | [CC BY 4.0](LICENSE-CC-BY-4.0), credit "Regen Bazaar" |
+
+The contracts are MIT so that anyone can build on them. The formula is AGPL: a service that runs a changed formula has to
+show its version.
+
+## Recompute a score
+
+```
+IV            = Σ units × AW × SM × ESM × S
+price in USD  = IV × $1 × P × E
+```
+
+`AW` is the weight of one unit of an action, `SM` the area factor, `ESM` the sensitivity of the place, `S` the share that
+survives (planted coral, for example). `P` is the factor of the proof level, from P1 (a public link) to P4 (a third-party
+measurement), and `E` rises to at most 1.5 with the declared costs of the work. Many weights are still our own assumptions,
+and each [card](packages/impact-engine/methodology/cards/README.md) says which ones.
+
+You need Node 22.6 or newer.
+
+```bash
+cd packages/impact-engine
+npm run example
+```
+
+The sample is a cleanup of 380 kg and a class of 30 students:
+
+```
+waste_collected_kg: 380 kg x AW 0.05 x SM 1 x ESM 1 x S 1 = 19
+students_taught: 30 students x AW 0.2 x SM 1 x ESM 1 x S 1 = 6
+Impact Value: 25 (v0.2-community-2026-09)
+Price at P2, no declared costs: $20
+```
+
+To check an impact from the marketplace, take its actions from the public catalogue
+([`/api/impact`](https://app.regenbazaar.com/api/impact)), put them in a JSON file shaped like the sample in
+[`examples/recompute.ts`](packages/impact-engine/examples/recompute.ts) and pass the file name to the script. Impacts whose
+methodology version starts with `v0.1` use the older formula, `computeImpactValue` in `src/score.ts`.
+
+The script repeats the arithmetic. Two inputs come from elsewhere: an AI model lists the actions from the creator's text, and
+a person sets the proof level after looking at the evidence.
+
+## Contracts
+
+Arbitrum Sepolia and Celo Sepolia have run contract revision 4 since 2 December 2026. Robinhood Chain testnet runs
+the previous version. A revision is a set of contracts, and each contract in it keeps its own version number. Full records with addresses and roles: [`packages/contracts/deployments`](packages/contracts/deployments).
+
+**Revision 4**, paid in Circle's testnet USDC, source verified on [Sourcify](https://sourcify.dev) (exact match):
+
+| Contract | Arbitrum Sepolia (421614) | Celo Sepolia (11142220) |
+|---|---|---|
+| RegenPrimarySaleV3 | [`0x0AbbEa7A36eB4d66A264E5908032fD8835a9A34C`](https://repo.sourcify.dev/421614/0x0AbbEa7A36eB4d66A264E5908032fD8835a9A34C) | [`0x7F992AAbE7D6EB69363711CdDeaf8895646A0C69`](https://repo.sourcify.dev/11142220/0x7F992AAbE7D6EB69363711CdDeaf8895646A0C69) |
+| TRWIV4 (ERC-1155, UUPS proxy) | [`0xa9C4FFDA1Be1b2eFd05FAE25A48399E17D4D2cf8`](https://repo.sourcify.dev/421614/0xa9C4FFDA1Be1b2eFd05FAE25A48399E17D4D2cf8) | [`0xa46c092D014D8Fc79712f566F5b96BDfa3Af53A5`](https://repo.sourcify.dev/11142220/0xa46c092D014D8Fc79712f566F5b96BDfa3Af53A5) |
+| RegenMarketplaceV2 (resale, not in the app yet) | [`0x120fbD2A998f5280e412C29CC9b25CE00dA353bB`](https://repo.sourcify.dev/421614/0x120fbD2A998f5280e412C29CC9b25CE00dA353bB) | [`0x36AE5263280A4F371975512f362ee5eEfDCFe166`](https://repo.sourcify.dev/11142220/0x36AE5263280A4F371975512f362ee5eEfDCFe166) |
+| AuthorizedAttesterResolver | [`0x20586F5E981761a3C0132eF21d93661f1142b94D`](https://repo.sourcify.dev/421614/0x20586F5E981761a3C0132eF21d93661f1142b94D) | [`0x7AaDFBDbb21f8F208119266aFC81585357BBb18E`](https://repo.sourcify.dev/11142220/0x7AaDFBDbb21f8F208119266aFC81585357BBb18E) |
+| TimelockController (admin) | [`0x787c0Ac5009134B7bA8D326e4Cf938D09e808a85`](https://repo.sourcify.dev/421614/0x787c0Ac5009134B7bA8D326e4Cf938D09e808a85) | [`0xbcb23d2792c016D7ab5752EA05A6c1b78C143764`](https://repo.sourcify.dev/11142220/0xbcb23d2792c016D7ab5752EA05A6c1b78C143764) |
+| Example purchase | [`0x67720ded…`](https://sepolia.arbiscan.io/tx/0x67720ded1e3ba145fa2aeb3505c322b311ea5a4378bb3637c693163b74390e0d) | [`0xbbad0bf7…`](https://celo-sepolia.blockscout.com/tx/0xbbad0bf7cc6b78c06b795f3e2d2a9b46ee5ed3ac58533eed16c463b134035b7e) |
+
+**Robinhood Chain testnet (46630)**, paid in Paxos testnet USDG:
+
+| Contract | Address |
+|---|---|
+| RegenPrimarySale v2 | [`0x7E8bE9B2278EF55c3C05316035d0F9BA35757FCf`](https://explorer.testnet.chain.robinhood.com/address/0x7E8bE9B2278EF55c3C05316035d0F9BA35757FCf) |
+| TRWI (ERC-1155, UUPS proxy) | [`0x6F2C6F81DDd35199d2e015710c61CC6D8B5de9da`](https://explorer.testnet.chain.robinhood.com/address/0x6F2C6F81DDd35199d2e015710c61CC6D8B5de9da) |
+| Example purchase with a partner share | [`0xea018465…`](https://explorer.testnet.chain.robinhood.com/tx/0xea018465f438220f00aff9cd172254556d6bcb110ae6d90e61bf472133d1b338) |
+
+**How a sale is split.** The platform takes 2.5% and the impact creator receives the rest, 97.5% in both revision 4 examples
+above. If a partner organisation brought the impact, it receives a fixed share from the impact creator's part. In the
+Robinhood example the split is 92.5% impact creator, 5% partner, 2.5% platform. The contract sets upper limits for any sale:
+10% for the platform, 10% for a partner, 15% for both together.
+
+**What revision 4 changed:**
+- The attestation now carries the proof level, the methodology version, the validator and the partner.
+- The voucher carries a mint cap. An impact at proof level 1 can sell 25 of its 100 editions until a validator
+  confirms a higher level, 30 days pass after the first sale without a dispute, or an admin lifts the limit.
+- A false claim can be withdrawn. Minting, retiring and resale on our marketplace stop; editions already bought stay with their holders.
+- Admin rights sit behind a timelock (5 minutes on the test networks), and a separate guardian key can only pause.
+
+**Next contracts.** [`src/generation5`](packages/contracts/src/generation5) is written for the main networks and not deployed yet.
+The staking and REBAZ contracts in `src/` are early ones for the test networks and are not used by the app.
+
+**Arc mainnet (5042)** holds an experiment from October 2026: the sale contracts of the previous version with one key in every
+role. The app does not list it ([record](packages/contracts/deployments/arc-mainnet.json)).
+
+The contracts have been through our own internal security review, with invariant tests in this repository and Slither in its
+CI. An external audit has not been done.
+
+## Test
+
+```bash
+cd packages/impact-engine && npm test && cd ../..
+bash packages/contracts/scripts/install-deps.sh   # once: pinned Foundry dependencies
+forge test --root packages/contracts
+```
+
+## Contributing
+
+Issues and questions are welcome. Before sending code to `packages/impact-engine`, open an issue: the same code also
+runs in our app, so we ask for your written agreement in the pull request that it may be used there too.

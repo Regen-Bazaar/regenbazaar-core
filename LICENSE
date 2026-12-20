@@ -1,0 +1,8 @@
+Regen Bazaar core is licensed by folder:
+
+packages/contracts                       MIT                  see LICENSE-MIT
+packages/impact-engine                   AGPL-3.0-or-later    see LICENSE-AGPL-3.0
+packages/impact-engine/methodology       CC BY 4.0            see LICENSE-CC-BY-4.0, credit "Regen Bazaar"
+everything else in this repository       MIT                  see LICENSE-MIT
+
+Copyright (c) 2026 Regen Bazaar

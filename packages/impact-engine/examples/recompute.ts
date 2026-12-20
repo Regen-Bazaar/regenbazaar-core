@@ -1,0 +1,30 @@
+// Recompute an Impact Value and a first-sale price from the actions of an impact.
+//   node --experimental-strip-types examples/recompute.ts                  the sample below
+//   node --experimental-strip-types examples/recompute.ts my-impact.json   your own file, same shape
+import { readFileSync } from "node:fs";
+import { computeImpactValueV02, computePriceV02, type ExtractedActionV02, type ImpactContextV02, type ProofLevel } from "../src/index.ts";
+
+interface Input {
+  actions: ExtractedActionV02[];
+  context?: ImpactContextV02;
+  proofLevel: ProofLevel;
+}
+
+const sample: Input = {
+  actions: [
+    { actionType: "waste_collected_kg", quantity: 380, unit: "kg" },
+    { actionType: "students_taught", quantity: 30, unit: "students" },
+  ],
+  proofLevel: "P2",
+};
+
+const file = process.argv[2];
+const input: Input = file ? JSON.parse(readFileSync(file, "utf8")) : sample;
+const score = computeImpactValueV02(input.actions, input.context);
+for (const r of score.breakdown) {
+  console.log(`${r.actionType}: ${r.units} ${r.scoredUnit} x AW ${r.aw} x SM ${r.sm} x ESM ${r.esm} x S ${r.s} = ${r.raw}`);
+}
+for (const f of score.flags) console.log(`flag ${f.code}: ${f.detail}`);
+console.log(`Impact Value: ${score.impactValue} (${score.tablesVersion})`);
+const price = computePriceV02(score.impactValue, input.proofLevel);
+console.log(price ? `Price at ${input.proofLevel}, no declared costs: $${price.totalUsd}` : `${input.proofLevel} cannot be listed`);
