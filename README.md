@@ -1,3 +1,5 @@
+<p align="center"><a href="https://app.regenbazaar.com"><img src="https://raw.githubusercontent.com/Regen-Bazaar/.github/main/profile/images/hero.jpg" width="100%" alt="Regen Bazaar: impact makers tokenize and list finished work, impact buyers buy and support it. Test version, no real money."></a></p>
+
 <h1 align="center">Regen Bazaar core</h1>
 <p align="center"><b>The smart contracts and the scoring formula behind Regen Bazaar, a marketplace for tokenized real-world impact.</b></p>
 <p align="center">
@@ -8,7 +10,7 @@
   <a href="#recompute-a-score">Recompute a score</a>
 </p>
 
-On Regen Bazaar an impact creator (a foundation, a community or one person) describes work already done, such as a beach
+On Regen Bazaar an impact maker (a foundation, a community or one person) describes work already done, such as a beach
 cleanup or a class for children. A validator checks the proof, and the impact is sold in 100 editions called tRWI
 (tokenized real-world impact). The contracts here take the payment, issue the editions and pay the people who did the
 work. The formula here gives the impact its score, the Impact Value (IV), and its first-sale price.
@@ -61,7 +63,7 @@ To check an impact from the marketplace, take its actions from the public catalo
 [`examples/recompute.ts`](packages/impact-engine/examples/recompute.ts) and pass the file name to the script. Impacts whose
 methodology version starts with `v0.1` use the older formula, `computeImpactValue` in `src/score.ts`.
 
-The script repeats the arithmetic. Two inputs come from elsewhere: an AI model lists the actions from the creator's text, and
+The script repeats the arithmetic. Two inputs come from elsewhere: an AI model lists the actions from the impact maker's text, and
 a person sets the proof level after looking at the evidence.
 
 ## Contracts
@@ -104,9 +106,9 @@ permission can pay.
 | TRWI (ERC-1155, UUPS proxy) | [`0x6F2C6F81DDd35199d2e015710c61CC6D8B5de9da`](https://explorer.testnet.chain.robinhood.com/address/0x6F2C6F81DDd35199d2e015710c61CC6D8B5de9da) |
 | Example purchase with a partner share | [`0xea018465…`](https://explorer.testnet.chain.robinhood.com/tx/0xea018465f438220f00aff9cd172254556d6bcb110ae6d90e61bf472133d1b338) |
 
-**How a sale is split.** The platform takes 2.5% and the impact creator receives the rest, 97.5% in both revision 4 examples
-above. If a partner organisation brought the impact, it receives a fixed share from the impact creator's part. In the
-Robinhood example the split is 92.5% impact creator, 5% partner, 2.5% platform. The contract sets upper limits for any sale:
+**How a sale is split.** The platform takes 2.5% and the impact maker receives the rest, 97.5% in both revision 4 examples
+above. If a partner organisation brought the impact, it receives a fixed share from the impact maker's part. In the
+Robinhood example the split is 92.5% impact maker, 5% partner, 2.5% platform. The contract sets upper limits for any sale:
 10% for the platform, 10% for a partner, 15% for both together.
 
 **What revision 4 changed:**
