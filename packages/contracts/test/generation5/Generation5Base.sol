@@ -69,6 +69,7 @@ abstract contract Generation5Base is Test {
     uint256 internal constant PRICE = 10e6; // 10 USD
     uint256 internal constant FLOOR = 5e6; // 5 USD
     string internal constant URI = "ipfs://meta1";
+    string internal constant COLLECTION_URI = "ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi";
     string internal constant METHOD = "v0.2";
 
     function setUp() public virtual {
@@ -83,7 +84,8 @@ abstract contract Generation5Base is Test {
         trwi = TRWIV5(
             address(
                 new ERC1967Proxy(
-                    address(new TRWIV5()), abi.encodeCall(TRWIV5.initialize, (admin, address(eas), schemaUID))
+                    address(new TRWIV5()),
+                    abi.encodeCall(TRWIV5.initialize, (admin, address(eas), schemaUID, COLLECTION_URI))
                 )
             )
         );

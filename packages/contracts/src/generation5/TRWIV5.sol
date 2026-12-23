@@ -45,6 +45,9 @@ contract TRWIV5 is
     PausableUpgradeable,
     UUPSUpgradeable
 {
+    /// @notice Name of the whole collection, read by explorers and wallets (not part of ERC-1155 itself).
+    string public constant name = "Regen Bazaar";
+
     bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
     bytes32 public constant UPGRADER_ROLE = keccak256("UPGRADER_ROLE");
     bytes32 public constant GUARDIAN_ROLE = keccak256("GUARDIAN_ROLE");
@@ -154,6 +157,8 @@ contract TRWIV5 is
     mapping(uint256 => mapping(address => uint256)) public retiredBy;
     uint256 public statementCount;
     mapping(uint256 => Statement) private _statements;
+    /// @notice Description and cover of the whole collection (ERC-7572). Set once at deployment, no setter.
+    string public contractURI;
 
     event CollectionRegistered(
         uint256 indexed tokenId,
@@ -210,7 +215,12 @@ contract TRWIV5 is
         _disableInitializers();
     }
 
-    function initialize(address admin, address eas_, bytes32 impactClaimSchema_) public initializer {
+    function initialize(
+        address admin,
+        address eas_,
+        bytes32 impactClaimSchema_,
+        string calldata contractURI_
+    ) public initializer {
         __ERC1155_init("");
         __ERC1155Supply_init();
         __ERC2981_init();
@@ -218,9 +228,11 @@ contract TRWIV5 is
         __Pausable_init();
         __UUPSUpgradeable_init();
         if (admin == address(0) || eas_ == address(0) || impactClaimSchema_ == bytes32(0)) revert BadParams();
+        if (bytes(contractURI_).length == 0) revert BadParams();
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         eas = IEAS(eas_);
         impactClaimSchema = impactClaimSchema_;
+        contractURI = contractURI_;
     }
 
     // ---- mint (sale contract only) ----
@@ -488,5 +500,5 @@ contract TRWIV5 is
 
     function _authorizeUpgrade(address) internal override onlyRole(UPGRADER_ROLE) { }
 
-    uint256[46] private __gap;
+    uint256[45] private __gap;
 }

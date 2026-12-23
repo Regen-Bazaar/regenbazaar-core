@@ -69,7 +69,23 @@ a person sets the proof level after looking at the evidence.
 Arbitrum Sepolia and Celo Sepolia have run contract revision 4 since 2 December 2026. Robinhood Chain testnet runs
 the previous version. A revision is a set of contracts, and each contract in it keeps its own version number. Full records with addresses and roles: [`packages/contracts/deployments`](packages/contracts/deployments).
 
-**Revision 4**, paid in Circle's testnet USDC, source verified on [Sourcify](https://sourcify.dev) (exact match):
+**Generation 5 on Celo mainnet (42220)**, deployed on 23 December 2026, paid in Circle USDC, source verified on
+[Sourcify](https://sourcify.dev) (exact match). Sales are not open yet: the app does not offer this network.
+
+| Contract | Address |
+|---|---|
+| RegenPrimarySaleV4 | [`0x60665E17f9b2C43a18A061dC633b444dbcc89399`](https://repo.sourcify.dev/42220/0x60665E17f9b2C43a18A061dC633b444dbcc89399) |
+| TRWIV5 (ERC-1155, UUPS proxy) | [`0x9d144d2E8A4f5F6290AD6e10A480deEC175A46bE`](https://repo.sourcify.dev/42220/0x9d144d2E8A4f5F6290AD6e10A480deEC175A46bE) |
+| RegenMarketplaceV2 (resale, not in the app yet) | [`0xeab4e7791Fcbd38788A71a9002534eE18ac67536`](https://repo.sourcify.dev/42220/0xeab4e7791Fcbd38788A71a9002534eE18ac67536) |
+| AuthorizedAttesterResolverV2 | [`0x1D5978Ea1Ef00511bcdF1A8d781eb37645da8463`](https://repo.sourcify.dev/42220/0x1D5978Ea1Ef00511bcdF1A8d781eb37645da8463) |
+| TimelockController (admin, 48 hours) | [`0x5c9461FAca5099A7fAd7E63680Eb72Ca3A280a2E`](https://repo.sourcify.dev/42220/0x5c9461FAca5099A7fAd7E63680Eb72Ca3A280a2E) |
+
+An address that is not in this table or in the [record](packages/contracts/deployments/celo-mainnet.json) is not ours.
+Changes to the contracts need two of four signatures of the admin Safe and wait 48 hours. Sales of an impact open 24 hours
+after its record is made, never below the lowest price written in that record, and only the wallet named in the purchase
+permission can pay.
+
+**Revision 4** on the test networks, paid in Circle's testnet USDC, source verified on [Sourcify](https://sourcify.dev) (exact match):
 
 | Contract | Arbitrum Sepolia (421614) | Celo Sepolia (11142220) |
 |---|---|---|
@@ -100,8 +116,7 @@ Robinhood example the split is 92.5% impact creator, 5% partner, 2.5% platform. 
 - A false claim can be withdrawn. Minting, retiring and resale on our marketplace stop; editions already bought stay with their holders.
 - Admin rights sit behind a timelock (5 minutes on the test networks), and a separate guardian key can only pause.
 
-**Next contracts.** [`src/generation5`](packages/contracts/src/generation5) is written for the main networks and not deployed yet.
-The staking and REBAZ contracts in `src/` are early ones for the test networks and are not used by the app.
+The source of generation 5 is in [`src/generation5`](packages/contracts/src/generation5). The staking and REBAZ contracts in `src/` are early ones for the test networks and are not used by the app.
 
 **Arc mainnet (5042)** holds an experiment from October 2026: the sale contracts of the previous version with one key in every
 role. The app does not list it ([record](packages/contracts/deployments/arc-mainnet.json)).

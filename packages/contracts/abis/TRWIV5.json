@@ -348,6 +348,19 @@
   },
   {
     "type": "function",
+    "name": "contractURI",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "string",
+        "internalType": "string"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "decodeClaim",
     "inputs": [
       {
@@ -585,6 +598,11 @@
         "name": "impactClaimSchema_",
         "type": "bytes32",
         "internalType": "bytes32"
+      },
+      {
+        "name": "contractURI_",
+        "type": "string",
+        "internalType": "string"
       }
     ],
     "outputs": [],
@@ -758,6 +776,19 @@
     ],
     "outputs": [],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "name",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "string",
+        "internalType": "string"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "function",
