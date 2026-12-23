@@ -330,10 +330,10 @@ contract DefencesTest is Generation5Base {
 
     function test_Initialize_LockedOnProxyAndImplementation() public {
         vm.expectRevert(Initializable.InvalidInitialization.selector);
-        trwi.initialize(stranger, address(eas), schemaUID);
+        trwi.initialize(stranger, address(eas), schemaUID, "ipfs://other");
         TRWIV5 impl = new TRWIV5();
         vm.expectRevert(Initializable.InvalidInitialization.selector);
-        impl.initialize(stranger, address(eas), schemaUID);
+        impl.initialize(stranger, address(eas), schemaUID, "ipfs://other");
         vm.prank(admin);
         vm.expectRevert(); // not a UUPS implementation
         trwi.upgradeToAndCall(address(usd), "");

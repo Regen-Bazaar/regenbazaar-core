@@ -36,7 +36,8 @@ interface ISafe {
 ///         the prefix G5_, so that settings of an older script are never picked up:
 ///           G5_EAS_ADDRESS, G5_SCHEMA_REGISTRY_ADDRESS, G5_ADMIN_ADDRESS, G5_TIMELOCK_DELAY (seconds; launch
 ///           value 172800), G5_SIGNER_ADDRESS, G5_ATTESTER_ADDRESS, G5_WITHDRAWER_ADDRESS, G5_GUARDIAN_1_ADDRESS,
-///           G5_GUARDIAN_2_ADDRESS, G5_FEE_RECIPIENT, G5_ALLOWED_CURRENCIES (comma-separated; Circle USDC only).
+///           G5_GUARDIAN_2_ADDRESS, G5_FEE_RECIPIENT, G5_ALLOWED_CURRENCIES (comma-separated; Circle USDC only),
+///           G5_COLLECTION_URI (ipfs:// address of the collection's name and cover, ERC-7572; fixed for good).
 ///         If a run stops halfway, abandon that set of contracts and deploy again from zero.
 contract DeployGeneration5 is Script {
     string public constant IMPACT_CLAIM_V3_SCHEMA =
@@ -51,7 +52,7 @@ contract DeployGeneration5 is Script {
     uint256 public constant MIN_TIMELOCK_DELAY = 24 hours;
     uint256 public constant MAINNET_TIMELOCK_DELAY = 48 hours; // the promised delay, exactly
     uint256 public constant MAX_TIMELOCK_DELAY = 7 days; // a longer delay is a typing mistake
-    uint256 public constant SAFE_THRESHOLD = 3;
+    uint256 public constant SAFE_THRESHOLD = 2;
     uint256 public constant SAFE_OWNERS = 4;
     address internal constant SAFE_LIST_START = address(1); // Safe's own marker for the head of its module list
 
@@ -66,6 +67,7 @@ contract DeployGeneration5 is Script {
         address[2] guardians;
         address feeRecipient;
         address[] currencies;
+        string collectionURI;
     }
 
     struct Deployed {
@@ -102,6 +104,7 @@ contract DeployGeneration5 is Script {
         c.guardians = [vm.envAddress("G5_GUARDIAN_1_ADDRESS"), vm.envAddress("G5_GUARDIAN_2_ADDRESS")];
         c.feeRecipient = vm.envAddress("G5_FEE_RECIPIENT");
         c.currencies = vm.envAddress("G5_ALLOWED_CURRENCIES", ",");
+        c.collectionURI = vm.envString("G5_COLLECTION_URI");
     }
 
     // ---- refusals ----
@@ -115,6 +118,7 @@ contract DeployGeneration5 is Script {
             _validateSafe(c.feeRecipient, c, deployer);
         }
         _validateCurrencies(c.currencies);
+        _validateCollectionURI(c.collectionURI);
     }
 
     function _validateNetwork(Config memory c) internal view {
@@ -163,13 +167,13 @@ contract DeployGeneration5 is Script {
         }
     }
 
-    /// @dev On a mainnet the admin and the treasury are Safes of 3 of 4 without modules (a module acts without
-    ///      the owners' signatures), and no owner holds another role.
+    /// @dev On a mainnet the admin and the treasury are Safes of 2 of 4 without modules (a module acts without
+    ///      the owners' signatures). An owner may also be a guardian (pause only), but holds no server key.
     function _validateSafe(address safe, Config memory c, address deployer) internal view {
         if (safe.code.length == 0) revert BadConfig("admin or treasury is not a Safe");
         address[] memory owners = ISafe(safe).getOwners();
         if (ISafe(safe).getThreshold() != SAFE_THRESHOLD || owners.length != SAFE_OWNERS) {
-            revert BadConfig("Safe is not 3 of 4");
+            revert BadConfig("Safe is not 2 of 4");
         }
         (address[] memory modules,) = ISafe(safe).getModulesPaginated(SAFE_LIST_START, 1);
         if (modules.length != 0) revert BadConfig("Safe has a module enabled");
@@ -180,10 +184,7 @@ contract DeployGeneration5 is Script {
         for (uint256 i = 0; i < owners.length; ++i) {
             address o = owners[i];
             if (isDevelopmentWallet(o)) revert BadConfig("Safe owner is a development wallet");
-            if (
-                o == deployer || o == c.signer || o == c.attester || o == c.withdrawer || o == c.guardians[0]
-                    || o == c.guardians[1]
-            ) {
+            if (o == deployer || o == c.signer || o == c.attester || o == c.withdrawer) {
                 revert BadConfig("Safe owner holds another role");
             }
         }
@@ -197,6 +198,33 @@ contract DeployGeneration5 is Script {
             }
             if (currencies[i].code.length == 0) revert BadConfig("currency has no code");
         }
+    }
+
+    /// @dev "ipfs://" and a bare CIDv0 (46 characters) or CIDv1 in base32 (59): the content cannot change later.
+    function _validateCollectionURI(string memory uri) internal pure {
+        bytes memory u = bytes(uri);
+        bool cidV0 = u.length == 53 && u[7] == "Q" && u[8] == "m";
+        bool cidV1 = u.length == 66 && u[7] == "b";
+        if (!cidV0 && !cidV1) revert BadConfig("G5_COLLECTION_URI is not ipfs:// and a CID");
+        bytes7 scheme;
+        assembly ("memory-safe") {
+            scheme := mload(add(u, 32))
+        }
+        if (scheme != "ipfs://") revert BadConfig("G5_COLLECTION_URI is not ipfs:// and a CID");
+        for (uint256 i = 7; i < u.length; ++i) {
+            if (!(cidV0 ? _isBase58(u[i]) : _isBase32(u[i]))) {
+                revert BadConfig("G5_COLLECTION_URI has a character that no CID has");
+            }
+        }
+    }
+
+    function _isBase58(bytes1 ch) internal pure returns (bool) {
+        return (ch >= "1" && ch <= "9") || (ch >= "A" && ch <= "Z" && ch != "I" && ch != "O")
+            || (ch >= "a" && ch <= "z" && ch != "l");
+    }
+
+    function _isBase32(bytes1 ch) internal pure returns (bool) {
+        return (ch >= "a" && ch <= "z") || (ch >= "2" && ch <= "7");
     }
 
     // ---- fixed addresses ----
@@ -252,7 +280,10 @@ contract DeployGeneration5 is Script {
 
         d.trwiImpl = address(new TRWIV5());
         d.trwi = address(
-            new ERC1967Proxy(d.trwiImpl, abi.encodeCall(TRWIV5.initialize, (deployer, c.eas, d.schemaUID)))
+            new ERC1967Proxy(
+                d.trwiImpl,
+                abi.encodeCall(TRWIV5.initialize, (deployer, c.eas, d.schemaUID, c.collectionURI))
+            )
         );
         d.primarySale = address(new RegenPrimarySaleV4(deployer, d.trwi, c.feeRecipient));
         d.marketplace = address(new RegenMarketplaceV2(deployer, d.trwi, c.feeRecipient));

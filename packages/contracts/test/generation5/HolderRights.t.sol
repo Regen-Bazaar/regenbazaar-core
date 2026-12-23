@@ -6,6 +6,7 @@ import { Initializable } from "@openzeppelin/contracts-upgradeable/proxy/utils/I
 import { PausableUpgradeable } from "@openzeppelin/contracts-upgradeable/utils/PausableUpgradeable.sol";
 
 import { Generation5Base } from "./Generation5Base.sol";
+import { ERC1967Proxy } from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import { TRWIV5 } from "../../src/generation5/TRWIV5.sol";
 import { RegenMarketplaceV2 } from "../../src/revision4/RegenMarketplaceV2.sol";
 
@@ -209,10 +210,36 @@ contract HolderRightsTest is Generation5Base {
 
     function test_Initialize_OnceAndComplete() public {
         vm.expectRevert(Initializable.InvalidInitialization.selector);
-        trwi.initialize(stranger, address(eas), schemaUID);
+        trwi.initialize(stranger, address(eas), schemaUID, "ipfs://other");
         TRWIV5 impl = new TRWIV5();
         vm.expectRevert(Initializable.InvalidInitialization.selector);
-        impl.initialize(stranger, address(eas), schemaUID);
+        impl.initialize(stranger, address(eas), schemaUID, "ipfs://other");
+    }
+
+    function test_Collection_NameAndCover_SetOnceAndKeptByAnUpgrade() public {
+        assertEq(trwi.name(), "Regen Bazaar");
+        assertEq(trwi.contractURI(), COLLECTION_URI);
+        address next = address(new TRWIV5());
+        vm.prank(admin);
+        trwi.upgradeToAndCall(next, "");
+        assertEq(trwi.contractURI(), COLLECTION_URI);
+        // the address of the collection is not the address of an impact
+        bytes32 uid = _issue(partner, 1);
+        assertEq(trwi.uri(uint256(uid)), URI);
+    }
+
+    function test_Collection_NoSetter() public {
+        vm.prank(admin);
+        (bool ok,) = address(trwi).call(abi.encodeWithSignature("setContractURI(string)", "ipfs://other"));
+        assertFalse(ok);
+        assertEq(trwi.contractURI(), COLLECTION_URI);
+    }
+
+    function test_Collection_EmptyAddressIsRefused() public {
+        address impl = address(new TRWIV5());
+        bytes memory init = abi.encodeCall(TRWIV5.initialize, (admin, address(eas), schemaUID, ""));
+        vm.expectRevert(TRWIV5.BadParams.selector);
+        new ERC1967Proxy(impl, init);
     }
 
     function _mintParams(bytes32 uid) internal view returns (TRWIV5.MintParams memory) {

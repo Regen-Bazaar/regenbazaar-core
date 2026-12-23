@@ -57,8 +57,8 @@ contract DeployGeneration5Test is Generation5Base {
         for (uint256 i = 0; i < 4; ++i) {
             owners.push(makeAddr(string.concat("owner", vm.toString(i))));
         }
-        adminSafe = address(new MockSafe(3, owners));
-        treasury = address(new MockSafe(3, owners));
+        adminSafe = address(new MockSafe(2, owners));
+        treasury = address(new MockSafe(2, owners));
     }
 
     function _config() internal view returns (DeployGeneration5.Config memory c) {
@@ -73,6 +73,7 @@ contract DeployGeneration5Test is Generation5Base {
         c.feeRecipient = treasury;
         c.currencies = new address[](1);
         c.currencies[0] = address(usd);
+        c.collectionURI = COLLECTION_URI;
     }
 
     /// @dev Points the base helpers (attest, voucher, redeem) at the contracts the script deployed.
@@ -375,31 +376,87 @@ contract DeployGeneration5Test is Generation5Base {
             c.feeRecipient = makeAddr("eoa");
             _rejected(c, "admin or treasury is not a Safe");
             c = _onChain(ids[i]);
-            c.admin = address(new MockSafe(2, owners));
-            _rejected(c, "Safe is not 3 of 4");
-            c.admin = address(new MockSafe(3, new address[](3)));
-            _rejected(c, "Safe is not 3 of 4");
+            uint256[3] memory wrong = [uint256(1), 3, 4];
+            for (uint256 j = 0; j < wrong.length; ++j) {
+                c.admin = address(new MockSafe(wrong[j], owners));
+                _rejected(c, "Safe is not 2 of 4");
+            }
+            c.admin = address(new MockSafe(2, new address[](3)));
+            _rejected(c, "Safe is not 2 of 4");
 
-            MockSafe withModule = new MockSafe(3, owners);
+            MockSafe withModule = new MockSafe(2, owners);
             withModule.enableModule(stranger);
             c.admin = address(withModule);
             _rejected(c, "Safe has a module enabled");
-            MockSafe guarded = new MockSafe(3, owners);
+            MockSafe guarded = new MockSafe(2, owners);
             vm.store(address(guarded), keccak256("guard_manager.guard.address"), bytes32(uint256(1)));
             c.admin = address(guarded);
             _rejected(c, "Safe has a guard enabled");
 
             address[] memory o = owners;
-            address[6] memory taken = [deployer, signer, attester, withdrawer, guardian, guardian2];
+            address[4] memory taken = [deployer, signer, attester, withdrawer];
             for (uint256 j = 0; j < taken.length; ++j) {
                 o[3] = taken[j];
-                c.admin = address(new MockSafe(3, o));
+                c.admin = address(new MockSafe(2, o));
                 _rejected(c, "Safe owner holds another role");
             }
             o[3] = 0x303265Ac916CcD8844E2BD2a61c6522b19f19EcB;
-            c.admin = address(new MockSafe(3, o));
+            c.admin = address(new MockSafe(2, o));
             _rejected(c, "Safe owner is a development wallet");
         }
+    }
+
+    /// The small launch team: the two pause wallets are also signers of both Safes.
+    function test_Mainnets_SafeOwnerMayBeGuardian() public {
+        uint256[2] memory ids = [uint256(42220), 42161];
+        address[] memory o = owners;
+        o[0] = guardian;
+        o[3] = guardian2;
+        for (uint256 i = 0; i < 2; ++i) {
+            DeployGeneration5.Config memory c = _onChain(ids[i]);
+            c.admin = address(new MockSafe(2, o));
+            c.feeRecipient = address(new MockSafe(2, o));
+            script.validate(c, deployer);
+            // the Safe itself is still not a guardian, and one wallet is still not both guardians
+            c.guardians = [c.admin, guardian2];
+            _rejected(c, "two roles share one key");
+            c.guardians = [guardian, guardian];
+            _rejected(c, "two roles share one key");
+        }
+    }
+
+    function test_CollectionURI_WrittenAndOnlyAnIpfsAddress() public {
+        _deploy();
+        assertEq(trwi.contractURI(), COLLECTION_URI);
+        DeployGeneration5.Config memory c = _config();
+        string[7] memory bad = [
+            "",
+            "ipfs://",
+            "ipfs://short",
+            "https://app.regenbazaar.com/collection.json",
+            // right length, wrong scheme; a path after the CID; a CID without the scheme
+            "ipfz://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+            "ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi/a",
+            "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi"
+        ];
+        for (uint256 i = 0; i < bad.length; ++i) {
+            c.collectionURI = bad[i];
+            _rejected(c, "G5_COLLECTION_URI is not ipfs:// and a CID");
+        }
+        // right length and scheme, but a character outside the alphabet: 1, a capital, a slash; 0 and l in base58
+        string[5] memory typo = [
+            "ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzd1",
+            "ipfs://bAfybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+            "ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbz/i",
+            "ipfs://QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd0",
+            "ipfs://QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdl"
+        ];
+        for (uint256 i = 0; i < typo.length; ++i) {
+            c.collectionURI = typo[i];
+            _rejected(c, "G5_COLLECTION_URI has a character that no CID has");
+        }
+        c.collectionURI = "ipfs://QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG";
+        script.validate(c, deployer);
     }
 
     function test_ConfigFromEnv() public {
@@ -415,6 +472,7 @@ contract DeployGeneration5Test is Generation5Base {
         vm.setEnv("G5_GUARDIAN_2_ADDRESS", vm.toString(guardian2));
         vm.setEnv("G5_FEE_RECIPIENT", vm.toString(want.feeRecipient));
         vm.setEnv("G5_ALLOWED_CURRENCIES", vm.toString(address(usd)));
+        vm.setEnv("G5_COLLECTION_URI", COLLECTION_URI);
         assertEq(keccak256(abi.encode(script.configFromEnv())), keccak256(abi.encode(want)));
     }
 }

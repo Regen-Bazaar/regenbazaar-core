@@ -121,7 +121,7 @@ contract WholeSystem {
         trwi = TRWIV5(
             address(
                 new ERC1967Proxy(
-                    impl, abi.encodeCall(TRWIV5.initialize, (address(this), address(eas), schema))
+                    impl, abi.encodeCall(TRWIV5.initialize, (address(this), address(eas), schema, "ipfs://c"))
                 )
             )
         );
@@ -596,7 +596,7 @@ contract WholeSystem {
         if (k == 9) (to, data) = (address(trwi), abi.encodeCall(trwi.upgradeToAndCall, (impl, "")));
         if (k == 10) (to, data) = (address(trwi), abi.encodeCall(trwi.mint, (_p(uid), address(who), 1)));
         if (k == 11) {
-            (to, data) = (address(trwi), abi.encodeCall(trwi.initialize, (whom, address(eas), schema)));
+            (to, data) = (address(trwi), abi.encodeCall(trwi.initialize, (whom, address(eas), schema, "ipfs://other")));
         }
         (bool ok,) = who.go(to, data);
         assert(!ok);
