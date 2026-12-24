@@ -1,0 +1,201 @@
+{
+  "network": "arbitrum-one",
+  "chainId": 42161,
+  "generation5": {
+    "status": "deployed 2026-12-23; sales closed until announced",
+    "deployedAt": "2026-12-23",
+    "startBlock": 536006832,
+    "script": "script/DeployGeneration5.s.sol (tag contracts-g5-v1.0.0)",
+    "explorer": "https://arbiscan.io",
+    "contracts": {
+      "TimelockController": "0x7a5985859B6f66c17605f9363b5c0Aa45F558b2F",
+      "AuthorizedAttesterResolverV2": "0x282d81D295878761A4e558680c00aFc882206E7b",
+      "TRWIV5Proxy": "0x12acca70ccF536B7059f010B1BE26401A6f53cfe",
+      "TRWIV5Impl": "0x9d1436f651A28Ea9D8A17dC632318A63A0211741",
+      "RegenPrimarySaleV4": "0x6Cf30Bc0C45FD13749A8cEd5f42212fcb8FE4Cf4",
+      "RegenMarketplaceV2": "0xc72058Aa71D525B1E6a7cA6CB3b28Ff3519fB8a7"
+    },
+    "external": {
+      "EAS": "0xbD75f629A22Dc1ceD33dDA0b68c546A1c035c458",
+      "SchemaRegistry": "0xA310da9c5B885E7fb3fbA9D66E9Ba6Df512b78eB",
+      "USDC": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+    },
+    "schemaUID": "0x5051736fcf7c16f0708fcffa1a4ea3c1063fb38d6e0e0ab72a152781861e33a8",
+    "collectionURI": "ipfs://bafkreigxepjp3q7tnmwqorhy7aw2zuaxga5pj4qagu247lormoxsh7iv3y",
+    "roles": {
+      "adminOfAllFour": "TimelockController (self-administered)",
+      "timelockDelaySeconds": 172800,
+      "timelockProposerExecutorCanceller": "0xa15a96d13DFA0F19268638B9D98d5c206E457D00 (Safe, 2 of 4)",
+      "feeRecipient": "0x7bBC3774007C0D544c587f47A2C977FE13EB5e2E (Safe, 2 of 4)",
+      "upgrader": "TimelockController",
+      "minter": "RegenPrimarySaleV4",
+      "voucherSigner": "0xbf61674d24b2a65d5042F133ccc68Fe825daf462",
+      "attester": "0xd7dfF6Cb845699c9714a24786B72aFa7F0558032",
+      "withdrawers": [
+        "0x491406b1D085D92bf33e6a8D3b9b46F4fe8c4d89",
+        "0xa15a96d13DFA0F19268638B9D98d5c206E457D00"
+      ],
+      "guardians": [
+        "0x50418699cB44BfDa9c9afc9B7a0b0d244d8927D2",
+        "0x7D85fCbB505D48E6176483733b62b51704e0bF95"
+      ],
+      "deployer": "0x34C45992afa21b183FF5bB90f52038881c05cFF2 (one-time key, holds no role)"
+    },
+    "currenciesAllowed": [
+      "USDC"
+    ],
+    "eip712": {
+      "name": "RegenPrimarySale",
+      "version": "4"
+    },
+    "verified": "sourcify: all 6 exact_match 2026-12-23",
+    "checkedOnChain": "2026-12-23: every RoleGranted and RoleRevoked event read, delay 172800, not paused",
+    "deployTxs": [
+      {
+        "step": "create TimelockController",
+        "to": "0x7a5985859b6f66c17605f9363b5c0aa45f558b2f",
+        "tx": "0x878cef2b0b25023fc34de27b23b3eebb49c8f85ba4368e33dba1edafa0103b9c"
+      },
+      {
+        "step": "create AuthorizedAttesterResolverV2",
+        "to": "0x282d81d295878761a4e558680c00afc882206e7b",
+        "tx": "0x23a83d55ba9c1ae492ba463312474e22c6e57162d944c943018ee79c50bbcfe4"
+      },
+      {
+        "step": "register(string,address,bool)",
+        "to": "0xa310da9c5b885e7fb3fba9d66e9ba6df512b78eb",
+        "tx": "0x16ec1eff9ea0c1277b61e8fbad7132f55f1637de5ceac95d82e776af8d0c4c77"
+      },
+      {
+        "step": "create TRWIV5",
+        "to": "0x9d1436f651a28ea9d8a17dc632318a63a0211741",
+        "tx": "0xc7813e2d41fd7824556c894ea3cf35527c74b9ff831e2d09c64a0d404f7d4c47"
+      },
+      {
+        "step": "create ERC1967Proxy",
+        "to": "0x12acca70ccf536b7059f010b1be26401a6f53cfe",
+        "tx": "0x7c60e2a427a7a802295939178ed53cfbb7f93f810febb50b4fe2cb52d40d10d0"
+      },
+      {
+        "step": "create RegenPrimarySaleV4",
+        "to": "0x6cf30bc0c45fd13749a8ced5f42212fcb8fe4cf4",
+        "tx": "0x7112d701dce29dd056a15ba37dd084f11abf248b6d6e2af4bd2ce3a7d0810722"
+      },
+      {
+        "step": "create RegenMarketplaceV2",
+        "to": "0xc72058aa71d525b1e6a7ca6cb3b28ff3519fb8a7",
+        "tx": "0xeaef5ac97db5f6e97e75d33ee72ba778c2abd867e617ef7d7c606a7cafcb6056"
+      },
+      {
+        "step": "setCurrencyAllowed(address,bool)",
+        "to": "0x6cf30bc0c45fd13749a8ced5f42212fcb8fe4cf4",
+        "tx": "0x9fb2da315e5da42ee5675a4cfd1cb721709caa2fa5022055e505e958a02de46e"
+      },
+      {
+        "step": "setCurrencyAllowed(address,bool)",
+        "to": "0xc72058aa71d525b1e6a7ca6cb3b28ff3519fb8a7",
+        "tx": "0x9fff2d9e3a3b438d30985ab6fc4d1646ee37f9f65bcc5d46bcb69f750e6bb9c6"
+      },
+      {
+        "step": "call",
+        "to": "0x12acca70ccf536b7059f010b1be26401a6f53cfe",
+        "tx": "0xe8db8cfa8f09f097485c095a00951c96d2b9b686b8d5f9abd92cd2f60686be9d"
+      },
+      {
+        "step": "call",
+        "to": "0x12acca70ccf536b7059f010b1be26401a6f53cfe",
+        "tx": "0x2da65eeeb06ef5d5b86382055a79108a72b7d98303ec20a1f49896897de22685"
+      },
+      {
+        "step": "call",
+        "to": "0x12acca70ccf536b7059f010b1be26401a6f53cfe",
+        "tx": "0x05be3a6954ce88703be2cc6a5e621081eae49abc4fbe7c8219c50ab4d485c3d0"
+      },
+      {
+        "step": "call",
+        "to": "0x12acca70ccf536b7059f010b1be26401a6f53cfe",
+        "tx": "0x66657b6dc7e8b1df69b4a2f1e5bb22fb508bd08bf6cf8c03cbb6f5c2e423c676"
+      },
+      {
+        "step": "grantRole(bytes32,address)",
+        "to": "0x6cf30bc0c45fd13749a8ced5f42212fcb8fe4cf4",
+        "tx": "0x125535f9ccb9d81d8a65e6304ffee89a62b7f718a4f3d9098ba0d7c3d1fe2e7e"
+      },
+      {
+        "step": "grantRole(bytes32,address)",
+        "to": "0x282d81d295878761a4e558680c00afc882206e7b",
+        "tx": "0x6a55872a97eca1529c3cb7e596dc26a69c03ad64775d1215f5c5a879b1d782ec"
+      },
+      {
+        "step": "call",
+        "to": "0x12acca70ccf536b7059f010b1be26401a6f53cfe",
+        "tx": "0xa853fd2263a0ad52fcb11406ce67d9eac204ca4558c4dc1d21174eac38d32b29"
+      },
+      {
+        "step": "grantRole(bytes32,address)",
+        "to": "0x6cf30bc0c45fd13749a8ced5f42212fcb8fe4cf4",
+        "tx": "0xae8cb1694b6d96dde27388d4562cc7f53ae816bc77dfc9c99a7b41a3b070d97b"
+      },
+      {
+        "step": "grantRole(bytes32,address)",
+        "to": "0xc72058aa71d525b1e6a7ca6cb3b28ff3519fb8a7",
+        "tx": "0xcb791ece21872ae25f164d680eb827fe5de40d15ed6bd76a172cfddf1bf8ba4b"
+      },
+      {
+        "step": "call",
+        "to": "0x12acca70ccf536b7059f010b1be26401a6f53cfe",
+        "tx": "0x308daa8b86b6e3d0e998d6c0f69f98f34cab49e93c27441dffcff82f63d9ced5"
+      },
+      {
+        "step": "grantRole(bytes32,address)",
+        "to": "0x6cf30bc0c45fd13749a8ced5f42212fcb8fe4cf4",
+        "tx": "0x231f7e373f37dbf052e6176e04c29eadb9cb85551bc678a77c88ed263acc22dc"
+      },
+      {
+        "step": "grantRole(bytes32,address)",
+        "to": "0xc72058aa71d525b1e6a7ca6cb3b28ff3519fb8a7",
+        "tx": "0xfe0275900217126721e43b7736c5de31ed8b5ea5eb0a8370f7deb95b22525601"
+      },
+      {
+        "step": "call",
+        "to": "0x12acca70ccf536b7059f010b1be26401a6f53cfe",
+        "tx": "0xbec667f088b4afab592574f5c9fd330ba2c93659145bb58368b034a8bf4833bb"
+      },
+      {
+        "step": "grantRole(bytes32,address)",
+        "to": "0x6cf30bc0c45fd13749a8ced5f42212fcb8fe4cf4",
+        "tx": "0xd70cc1b9ec1d0d00e2b5c9b277a626facb6832a6402e2be0b470dcdaf1f8bce9"
+      },
+      {
+        "step": "grantRole(bytes32,address)",
+        "to": "0xc72058aa71d525b1e6a7ca6cb3b28ff3519fb8a7",
+        "tx": "0x02f3548eaf35cfc28b477b03bf4fc85cb3a91df71d17bed60688369423a6e492"
+      },
+      {
+        "step": "grantRole(bytes32,address)",
+        "to": "0x282d81d295878761a4e558680c00afc882206e7b",
+        "tx": "0x8c69cf92dc191cff9bacfeec4cfd8e3bcaafacf89d2047198b4d8455981fad60"
+      },
+      {
+        "step": "call",
+        "to": "0x12acca70ccf536b7059f010b1be26401a6f53cfe",
+        "tx": "0x8d42330b5d2c178089da1770cc5f5a53e9b7766332bc578b8e2a2e4547b7b7e2"
+      },
+      {
+        "step": "renounceRole(bytes32,address)",
+        "to": "0x6cf30bc0c45fd13749a8ced5f42212fcb8fe4cf4",
+        "tx": "0x55fd45f65beb44a55ef8f0781527bc6ee5f4b31e8402c73b5c6e0cf2ad792149"
+      },
+      {
+        "step": "renounceRole(bytes32,address)",
+        "to": "0xc72058aa71d525b1e6a7ca6cb3b28ff3519fb8a7",
+        "tx": "0x90670ab4127f5e6a8f2b8c45ea0601234bdbcbde805306f8ea79a299b992a234"
+      },
+      {
+        "step": "renounceRole(bytes32,address)",
+        "to": "0x282d81d295878761a4e558680c00afc882206e7b",
+        "tx": "0x9a8729aad4cc19b1ac555df22261eaa7865d5a710aedecd512c8b053e05a52bf"
+      }
+    ]
+  }
+}

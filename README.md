@@ -1,4 +1,4 @@
-<p align="center"><a href="https://app.regenbazaar.com"><img src="https://raw.githubusercontent.com/Regen-Bazaar/.github/main/profile/images/hero.jpg" width="100%" alt="Regen Bazaar: impact makers tokenize and list finished work, impact buyers buy and support it. Test version, no real money."></a></p>
+<p align="center"><a href="https://app.regenbazaar.com"><img src="https://raw.githubusercontent.com/Regen-Bazaar/.github/main/profile/images/hero.jpg" width="100%" alt="Regen Bazaar: impact makers tokenize and list finished work, impact buyers buy and support it. On Celo and Arbitrum."></a></p>
 
 <h1 align="center">Regen Bazaar core</h1>
 <p align="center"><b>The smart contracts and the scoring formula behind Regen Bazaar, a marketplace for tokenized real-world impact.</b></p>
@@ -16,8 +16,8 @@ cleanup or a class for children. A validator checks the proof, and the impact is
 work. The formula here gives the impact its score, the Impact Value (IV), and its first-sale price.
 
 With this repository you can read the contracts and the formula, run their tests and recompute a score. The app built
-around this core (site, proof checks, partner programme) is developed in a private repository. It is a public beta on test
-networks, and buyers pay in test tokens.
+around this core (site, proof checks, partner programme) is developed in a private repository. The contracts are live on
+Celo and Arbitrum One; sales are not open yet.
 
 ## What is here
 
@@ -68,21 +68,23 @@ a person sets the proof level after looking at the evidence.
 
 ## Contracts
 
-Arbitrum Sepolia and Celo Sepolia have run contract revision 4 since 2 December 2026. Robinhood Chain testnet runs
-the previous version. A revision is a set of contracts, and each contract in it keeps its own version number. Full records with addresses and roles: [`packages/contracts/deployments`](packages/contracts/deployments).
+The app uses generation 5 on Celo and Arbitrum One. The test-network sets below it ran in our public beta and
+stay here as a record, with example purchases. Each contract keeps its own version number. Full records with addresses and
+roles: [`packages/contracts/deployments`](packages/contracts/deployments).
 
-**Generation 5 on Celo mainnet (42220)**, deployed on 23 December 2026, paid in Circle USDC, source verified on
-[Sourcify](https://sourcify.dev) (exact match). Sales are not open yet: the app does not offer this network.
+**Generation 5 on Celo mainnet (42220) and Arbitrum One (42161)**, deployed on 23 December 2026, paid in Circle USDC,
+source verified on [Sourcify](https://sourcify.dev) (exact match). Sales are not open yet.
 
-| Contract | Address |
-|---|---|
-| RegenPrimarySaleV4 | [`0x60665E17f9b2C43a18A061dC633b444dbcc89399`](https://repo.sourcify.dev/42220/0x60665E17f9b2C43a18A061dC633b444dbcc89399) |
-| TRWIV5 (ERC-1155, UUPS proxy) | [`0x9d144d2E8A4f5F6290AD6e10A480deEC175A46bE`](https://repo.sourcify.dev/42220/0x9d144d2E8A4f5F6290AD6e10A480deEC175A46bE) |
-| RegenMarketplaceV2 (resale, not in the app yet) | [`0xeab4e7791Fcbd38788A71a9002534eE18ac67536`](https://repo.sourcify.dev/42220/0xeab4e7791Fcbd38788A71a9002534eE18ac67536) |
-| AuthorizedAttesterResolverV2 | [`0x1D5978Ea1Ef00511bcdF1A8d781eb37645da8463`](https://repo.sourcify.dev/42220/0x1D5978Ea1Ef00511bcdF1A8d781eb37645da8463) |
-| TimelockController (admin, 48 hours) | [`0x5c9461FAca5099A7fAd7E63680Eb72Ca3A280a2E`](https://repo.sourcify.dev/42220/0x5c9461FAca5099A7fAd7E63680Eb72Ca3A280a2E) |
+| Contract | Celo (42220) | Arbitrum One (42161) |
+|---|---|---|
+| RegenPrimarySaleV4 | [`0x60665E17f9b2C43a18A061dC633b444dbcc89399`](https://repo.sourcify.dev/42220/0x60665E17f9b2C43a18A061dC633b444dbcc89399) | [`0x6Cf30Bc0C45FD13749A8cEd5f42212fcb8FE4Cf4`](https://repo.sourcify.dev/42161/0x6Cf30Bc0C45FD13749A8cEd5f42212fcb8FE4Cf4) |
+| TRWIV5 (ERC-1155, UUPS proxy) | [`0x9d144d2E8A4f5F6290AD6e10A480deEC175A46bE`](https://repo.sourcify.dev/42220/0x9d144d2E8A4f5F6290AD6e10A480deEC175A46bE) | [`0x12acca70ccF536B7059f010B1BE26401A6f53cfe`](https://repo.sourcify.dev/42161/0x12acca70ccF536B7059f010B1BE26401A6f53cfe) |
+| RegenMarketplaceV2 (resale, not in the app yet) | [`0xeab4e7791Fcbd38788A71a9002534eE18ac67536`](https://repo.sourcify.dev/42220/0xeab4e7791Fcbd38788A71a9002534eE18ac67536) | [`0xc72058Aa71D525B1E6a7cA6CB3b28Ff3519fB8a7`](https://repo.sourcify.dev/42161/0xc72058Aa71D525B1E6a7cA6CB3b28Ff3519fB8a7) |
+| AuthorizedAttesterResolverV2 | [`0x1D5978Ea1Ef00511bcdF1A8d781eb37645da8463`](https://repo.sourcify.dev/42220/0x1D5978Ea1Ef00511bcdF1A8d781eb37645da8463) | [`0x282d81D295878761A4e558680c00aFc882206E7b`](https://repo.sourcify.dev/42161/0x282d81D295878761A4e558680c00aFc882206E7b) |
+| TimelockController (admin, 48 hours) | [`0x5c9461FAca5099A7fAd7E63680Eb72Ca3A280a2E`](https://repo.sourcify.dev/42220/0x5c9461FAca5099A7fAd7E63680Eb72Ca3A280a2E) | [`0x7a5985859B6f66c17605f9363b5c0Aa45F558b2F`](https://repo.sourcify.dev/42161/0x7a5985859B6f66c17605f9363b5c0Aa45F558b2F) |
 
-An address that is not in this table or in the [record](packages/contracts/deployments/celo-mainnet.json) is not ours.
+On these two networks, an address that is not in this table or in the records ([Celo](packages/contracts/deployments/celo-mainnet.json),
+[Arbitrum One](packages/contracts/deployments/arbitrum-one.json)) is not ours.
 Changes to the contracts need two of four signatures of the admin Safe and wait 48 hours. Sales of an impact open 24 hours
 after its record is made, never below the lowest price written in that record, and only the wallet named in the purchase
 permission can pay.
