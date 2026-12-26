@@ -1,5 +1,15 @@
 # Methodology changelog
 
+## Price model v0.3, 2026-12
+
+Points, weights and tables stay at v0.2. Only the price changes, and only for impacts listed from now on.
+
+| Item | Before | Now | Why |
+|---|---|---|---|
+| Price of collected waste | $1 per IV point ($0.05 per kg) | $0.30 per kg × ESM | the rate per point had no source; the new number is the lower edge of outside sources |
+| Price of other actions | $1 per IV point | unchanged until each has its own sources | one kind of work at a time |
+| Weight of a cleanup | taken as declared | compared with bags, people and hours; a validator may confirm less, with a public reason | large claims need a check |
+
 ## v0.2 (Community layer), live since 2026-09-28
 
 Tables version `v0.2-community-2026-09`. Reports scored before keep their v0.1 score (`v0.1-seed-2026-06`) and their minted IV.
