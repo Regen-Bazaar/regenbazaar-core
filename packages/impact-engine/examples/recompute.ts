@@ -2,7 +2,7 @@
 //   node --experimental-strip-types examples/recompute.ts                  the sample below
 //   node --experimental-strip-types examples/recompute.ts my-impact.json   your own file, same shape
 import { readFileSync } from "node:fs";
-import { computeImpactValueV02, computePriceV02, type ExtractedActionV02, type ImpactContextV02, type ProofLevel } from "../src/index.ts";
+import { computeImpactValueV02, priceImpact, type ExtractedActionV02, type ImpactContextV02, type ProofLevel } from "../src/index.ts";
 
 interface Input {
   actions: ExtractedActionV02[];
@@ -26,5 +26,5 @@ for (const r of score.breakdown) {
 }
 for (const f of score.flags) console.log(`flag ${f.code}: ${f.detail}`);
 console.log(`Impact Value: ${score.impactValue} (${score.tablesVersion})`);
-const price = computePriceV02(score.impactValue, input.proofLevel);
+const price = priceImpact(score, input.proofLevel);
 console.log(price ? `Price at ${input.proofLevel}, no declared costs: $${price.totalUsd}` : `${input.proofLevel} cannot be listed`);
