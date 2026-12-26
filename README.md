@@ -33,8 +33,9 @@ show its version.
 ## Recompute a score
 
 ```
-IV            = Σ units × AW × SM × ESM × S
-price in USD  = IV × $1 × P × E
+IV                                = Σ units × AW × SM × ESM × S
+price of collected waste in USD   = kg × ESM × $0.30 × P × E
+price of other work in USD        = IV × $1 × P × E
 ```
 
 `AW` is the weight of one unit of an action, `SM` the area factor, `ESM` the sensitivity of the place, `S` the share that
@@ -55,13 +56,14 @@ The sample is a cleanup of 380 kg and a class of 30 students:
 waste_collected_kg: 380 kg x AW 0.05 x SM 1 x ESM 1 x S 1 = 19
 students_taught: 30 students x AW 0.2 x SM 1 x ESM 1 x S 1 = 6
 Impact Value: 25 (v0.2-community-2026-09)
-Price at P2, no declared costs: $20
+Price at P2, no declared costs: $96 (v0.3-reference-2026-12)
 ```
 
 To check an impact from the marketplace, take its actions from the public catalogue
 ([`/api/impact`](https://app.regenbazaar.com/api/impact)), put them in a JSON file shaped like the sample in
 [`examples/recompute.ts`](packages/impact-engine/examples/recompute.ts) and pass the file name to the script. Impacts whose
 methodology version starts with `v0.1` use the older formula, `computeImpactValue` in `src/score.ts`.
+Impacts listed before 27 December 2026 keep the price of that time: add `"priceModel": "v0.2-iv-cost-2026-10"` to the file.
 
 The script repeats the arithmetic. Two inputs come from elsewhere: an AI model lists the actions from the impact maker's text, and
 a person sets the proof level after looking at the evidence.

@@ -2,12 +2,14 @@
 //   node --experimental-strip-types examples/recompute.ts                  the sample below
 //   node --experimental-strip-types examples/recompute.ts my-impact.json   your own file, same shape
 import { readFileSync } from "node:fs";
-import { computeImpactValueV02, priceImpact, type ExtractedActionV02, type ImpactContextV02, type ProofLevel } from "../src/index.ts";
+import { PRICE_MODEL_NOW, computeImpactValueV02, priceImpact, priceModelOf, type ExtractedActionV02, type ImpactContextV02, type ProofLevel } from "../src/index.ts";
 
 interface Input {
   actions: ExtractedActionV02[];
   context?: ImpactContextV02;
   proofLevel: ProofLevel;
+  /** The price model stored with a listed impact, "v0.3-reference-2026-12" for example. Without it: the current one. */
+  priceModel?: string;
 }
 
 const sample: Input = {
@@ -26,5 +28,7 @@ for (const r of score.breakdown) {
 }
 for (const f of score.flags) console.log(`flag ${f.code}: ${f.detail}`);
 console.log(`Impact Value: ${score.impactValue} (${score.tablesVersion})`);
-const price = priceImpact(score, input.proofLevel);
-console.log(price ? `Price at ${input.proofLevel}, no declared costs: $${price.totalUsd}` : `${input.proofLevel} cannot be listed`);
+const model = input.priceModel === undefined ? PRICE_MODEL_NOW : priceModelOf(input.priceModel);
+if (!model) throw new Error(`unknown price model ${input.priceModel}`);
+const price = priceImpact(score, input.proofLevel, null, 1, model);
+console.log(price ? `Price at ${input.proofLevel}, no declared costs: $${price.totalUsd} (${price.modelVersion})` : `${input.proofLevel} cannot be listed`);
