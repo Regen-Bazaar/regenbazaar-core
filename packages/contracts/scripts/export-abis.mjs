@@ -25,6 +25,7 @@ const required = [
   "TRWIV5",
   "RegenPrimarySaleV4",
   "AuthorizedAttesterResolverV2",
+  "RegenCart",
 ];
 const optional = ["EAS", "SchemaRegistry", "TimelockController"];
 
