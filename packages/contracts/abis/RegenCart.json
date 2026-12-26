@@ -1,0 +1,403 @@
+[
+  {
+    "type": "constructor",
+    "inputs": [
+      {
+        "name": "sale_",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "buy",
+    "inputs": [
+      {
+        "name": "items",
+        "type": "tuple[]",
+        "internalType": "struct RegenCart.Item[]",
+        "components": [
+          {
+            "name": "voucher",
+            "type": "tuple",
+            "internalType": "struct RegenPrimarySaleV4.Voucher",
+            "components": [
+              {
+                "name": "tokenId",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "creator",
+                "type": "address",
+                "internalType": "address"
+              },
+              {
+                "name": "totalIV",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "maxEditions",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "pricePerEdition",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "currency",
+                "type": "address",
+                "internalType": "address"
+              },
+              {
+                "name": "beneficiary",
+                "type": "address",
+                "internalType": "address"
+              },
+              {
+                "name": "recipient",
+                "type": "address",
+                "internalType": "address"
+              },
+              {
+                "name": "easUID",
+                "type": "bytes32",
+                "internalType": "bytes32"
+              },
+              {
+                "name": "metadataURI",
+                "type": "string",
+                "internalType": "string"
+              },
+              {
+                "name": "royaltyBps",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "feeBps",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "partner",
+                "type": "address",
+                "internalType": "address"
+              },
+              {
+                "name": "partnerFeeBps",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "resaleFeeBps",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "resalePartnerBps",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "mintCap",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "nonce",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "deadline",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ]
+          },
+          {
+            "name": "amount",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "signature",
+            "type": "bytes",
+            "internalType": "bytes"
+          }
+        ]
+      },
+      {
+        "name": "currency",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "total",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "buyWithPermit",
+    "inputs": [
+      {
+        "name": "items",
+        "type": "tuple[]",
+        "internalType": "struct RegenCart.Item[]",
+        "components": [
+          {
+            "name": "voucher",
+            "type": "tuple",
+            "internalType": "struct RegenPrimarySaleV4.Voucher",
+            "components": [
+              {
+                "name": "tokenId",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "creator",
+                "type": "address",
+                "internalType": "address"
+              },
+              {
+                "name": "totalIV",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "maxEditions",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "pricePerEdition",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "currency",
+                "type": "address",
+                "internalType": "address"
+              },
+              {
+                "name": "beneficiary",
+                "type": "address",
+                "internalType": "address"
+              },
+              {
+                "name": "recipient",
+                "type": "address",
+                "internalType": "address"
+              },
+              {
+                "name": "easUID",
+                "type": "bytes32",
+                "internalType": "bytes32"
+              },
+              {
+                "name": "metadataURI",
+                "type": "string",
+                "internalType": "string"
+              },
+              {
+                "name": "royaltyBps",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "feeBps",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "partner",
+                "type": "address",
+                "internalType": "address"
+              },
+              {
+                "name": "partnerFeeBps",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "resaleFeeBps",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "resalePartnerBps",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "mintCap",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "nonce",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "deadline",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ]
+          },
+          {
+            "name": "amount",
+            "type": "uint256",
+            "internalType": "uint256"
+          },
+          {
+            "name": "signature",
+            "type": "bytes",
+            "internalType": "bytes"
+          }
+        ]
+      },
+      {
+        "name": "currency",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "total",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "deadline",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "v",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "r",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "s",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "sale",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract RegenPrimarySaleV4"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "event",
+    "name": "CartBought",
+    "inputs": [
+      {
+        "name": "buyer",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "currency",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "impacts",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      },
+      {
+        "name": "total",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "error",
+    "name": "BadCurrency",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "EmptyCart",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "MixedCurrencies",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NoSale",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NotYourVoucher",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ReentrancyGuardReentrantCall",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "SafeERC20FailedOperation",
+    "inputs": [
+      {
+        "name": "token",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "WrongTotal",
+    "inputs": [
+      {
+        "name": "total",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  }
+]
