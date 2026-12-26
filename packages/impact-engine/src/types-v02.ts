@@ -23,6 +23,11 @@ export interface ExtractedActionV02 {
   years?: number; // monitored years credited (carbon actions), default 1, max 20
   survivalRate?: number; // measured share that survived, 0..1 (mangroves, coral, trees)
   mangroveForm?: "tree" | "shrub";
+  // Cleanups: what the weight can be checked against. They do not enter the score or the price.
+  people?: number;
+  hours?: number; // hours each person worked
+  bags?: number;
+  wasteTo?: "municipality" | "recycling" | "landfill" | "other" | "burned" | "left";
 }
 
 export type Ecosystem = "mangrove" | "forest" | "coral_reef" | "seagrass" | "grassland" | "urban" | "coast" | "other";
