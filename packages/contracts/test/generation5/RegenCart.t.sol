@@ -168,6 +168,43 @@ contract RegenCartTest is Generation5Base {
         _nothingLeft();
     }
 
+    function test_Buy_FromSeveralMakers_EachPaidTheirOwn() public {
+        address[3] memory makers = [makeAddr("maker one"), makeAddr("maker two"), makeAddr("maker three")];
+        TRWIV5.Claim[] memory claims = new TRWIV5.Claim[](3);
+        bytes32[] memory uids = new bytes32[](3);
+        for (uint256 i = 0; i < 3; ++i) {
+            claims[i] = _claim(address(0));
+            claims[i].creator = makers[i];
+            claims[i].metadataURI = string.concat(URI, vm.toString(++salt));
+            uids[i] = _attestNow(claims[i]);
+        }
+        vm.warp(block.timestamp + 24 hours);
+
+        RegenCart.Item[] memory items = new RegenCart.Item[](3);
+        uint256[3] memory owed;
+        uint256 total;
+        for (uint256 i = 0; i < 3; ++i) {
+            RegenPrimarySaleV4.Voucher memory v = _voucher(uids[i], claims[i]);
+            v.currency = address(usdc);
+            v.pricePerEdition = PRICE + i * 1_234_567;
+            items[i] = RegenCart.Item({ voucher: v, amount: i + 1, signature: _signWith(v, signerPk) });
+            uint256 paid = (i + 1) * v.pricePerEdition;
+            total += paid;
+            owed[i] = paid - (paid * 250) / 10_000;
+        }
+        _pay(buyer, total);
+        vm.prank(buyer);
+        cart.buy(items, address(usdc), total);
+
+        for (uint256 i = 0; i < 3; ++i) {
+            assertEq(usdc.balanceOf(makers[i]), owed[i], "maker's own share");
+            assertEq(trwi.balanceOf(buyer, uint256(uids[i])), i + 1);
+        }
+        assertEq(usdc.balanceOf(feeRecipient), total - owed[0] - owed[1] - owed[2]);
+        assertEq(usdc.balanceOf(creator), 0);
+        _nothingLeft();
+    }
+
     function test_Permit_OneTransaction() public {
         (RegenCart.Item[] memory items, uint256 total) = _items(3, buyer);
         usdc.mint(buyer, total);

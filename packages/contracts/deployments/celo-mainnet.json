@@ -13,7 +13,8 @@
       "TRWIV5Proxy": "0x9d144d2E8A4f5F6290AD6e10A480deEC175A46bE",
       "TRWIV5Impl": "0x1900ead2c6371fA3de3be67F5d4BB7D01441bE3C",
       "RegenPrimarySaleV4": "0x60665E17f9b2C43a18A061dC633b444dbcc89399",
-      "RegenMarketplaceV2": "0xeab4e7791Fcbd38788A71a9002534eE18ac67536"
+      "RegenMarketplaceV2": "0xeab4e7791Fcbd38788A71a9002534eE18ac67536",
+      "RegenCart": "0x0F4b0f9e978940cC8550AF2505c44B87dDce1955"
     },
     "external": {
       "EAS": "0x72E1d8ccf5299fb36fEfD8CC4394B8ef7e98Af92",
