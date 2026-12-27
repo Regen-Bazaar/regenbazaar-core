@@ -5,21 +5,26 @@
 //
 // P and E are those of v0.2. Costs still raise the price by at most 50% and are never added as dollars. Reference
 // prices of different actions come from different sources and do not compare the actions with each other.
-// price-v02.ts stays: impacts listed with it keep it, and PRICE_MODEL_NOW set back to v0.2 is the rollback.
+//
+// Two models: "reference" (26 December: waste has its price, the rest $1 a point) and "units" (every kind of work has its
+// own price per unit, reference.ts; nothing is paid per point). Older models stay: impacts listed with one keep it, and
+// PRICE_MODEL_NOW set back is the rollback.
 
-import type { IVResultV02, SourcedValue } from "./types-v02.ts";
+import type { ExtractedActionV02, ImpactContextV02, IVResultV02, SourcedValue } from "./types-v02.ts";
 import type { ProofLevel } from "./proof.ts";
 import type { CostDeclaration } from "./cost-v02.ts";
 import { ACTION_WEIGHTS_V02, DOMAIN_K } from "./tables-v02.ts";
+import { referenceValue, type PriceNote, type ReferenceLine } from "./reference.ts";
 import { PRICE_MODEL_VERSION_V02, PRICE_RATE_USD_PER_IV, computePriceV02, effortFactor, type PriceResultV02 } from "./price-v02.ts";
 
 export const PRICE_MODEL_VERSION_V03 = "v0.3-reference-2026-12";
-export type PriceModel = typeof PRICE_MODEL_VERSION_V02 | typeof PRICE_MODEL_VERSION_V03;
+export const PRICE_MODEL_VERSION_V03_UNITS = "v0.3-units-2026-12";
+export type PriceModel = typeof PRICE_MODEL_VERSION_V02 | typeof PRICE_MODEL_VERSION_V03 | typeof PRICE_MODEL_VERSION_V03_UNITS;
 
 /** The model new prices are computed with. Listed impacts keep the version stored with them. */
-export const PRICE_MODEL_NOW: PriceModel = PRICE_MODEL_VERSION_V03;
+export const PRICE_MODEL_NOW: PriceModel = PRICE_MODEL_VERSION_V03_UNITS;
 
-/** USD per scored unit of the action. */
+/** USD per scored unit of the action in the "reference" model. */
 export const REFERENCE_PRICE_USD: Record<string, SourcedValue> = {
   waste_collected_kg: {
     value: 0.3,
@@ -30,24 +35,17 @@ export const REFERENCE_PRICE_USD: Record<string, SourcedValue> = {
   },
 };
 
-/** One line of the price: an action with a reference price, and what it is worth before P and E. */
-export interface ReferenceLine {
-  actionType: string;
-  units: number;
-  unit: string;
-  unitUsd: number;
-  usd: number;
-}
-
 export interface ImpactPrice extends Omit<PriceResultV02, "rate"> {
   baseUsd: number; // before P and E
   parts: ReferenceLine[]; // actions with a reference price
   otherPoints: number; // points of all other actions, at restRate
   restRate: number; // USD per point where an action has no reference price
+  notes: PriceNote[]; // what was left out of the price and why ("units" model)
 }
 
-/** What the price needs of a score. Without the breakdown every point has the rate of an action with no reference price. */
-export type Scored = Pick<IVResultV02, "impactValue"> & { breakdown?: IVResultV02["breakdown"] };
+/** What the price needs of an impact. The "units" model reads the actions and the context, the older ones the breakdown;
+ *  without a breakdown every point has the rate of an action with no reference price. */
+export type Scored = Pick<IVResultV02, "impactValue"> & { breakdown?: IVResultV02["breakdown"]; actions?: ExtractedActionV02[]; context?: ImpactContextV02 };
 
 const round = (n: number) => Math.round(n * 1e4) / 1e4;
 const WASTE = "waste_collected_kg";
@@ -77,7 +75,15 @@ export function priceImpact(
   const v02 = computePriceV02(iv.impactValue, proofLevel, cost, editions);
   if (!v02) return null;
   const { rate, ...rest } = v02;
-  if (model === PRICE_MODEL_VERSION_V02) return { ...rest, baseUsd: round(rest.impactValue * rate), parts: [], otherPoints: rest.impactValue, restRate: rate };
+  if (model === PRICE_MODEL_VERSION_V02) return { ...rest, baseUsd: round(rest.impactValue * rate), parts: [], otherPoints: rest.impactValue, restRate: rate, notes: [] };
+  if (model === PRICE_MODEL_VERSION_V03_UNITS) {
+    if (!iv.actions) throw new Error("the price is counted from the actions of an impact, and they were not given");
+    const { lines: parts, notes } = referenceValue(iv.actions, iv.context);
+    const worth = parts.reduce((sum, l) => sum + l.usd, 0);
+    const uplift = effortFactor(rest.costUsd ?? 0, worth);
+    const all = round(worth * rest.p * uplift);
+    return { ...rest, e: round(uplift), totalUsd: all, perEditionUsd: round(all / rest.editions), modelVersion: model, baseUsd: round(worth), parts, otherPoints: 0, restRate: 0, notes };
+  }
 
   const lines = (Array.isArray(iv.breakdown) ? iv.breakdown : []).map(referenceLine).filter((p) => p !== null);
   const covered = lines.reduce((s, p) => s + p.points, 0);
@@ -95,10 +101,11 @@ export function priceImpact(
     parts: lines.map(({ points: _points, ...p }) => p),
     otherPoints,
     restRate: rate,
+    notes: [],
   };
 }
 
 /** The model a stored listing names, or null for one this code does not know (v0.1). */
 export function priceModelOf(version: string | null | undefined): PriceModel | null {
-  return version === PRICE_MODEL_VERSION_V02 || version === PRICE_MODEL_VERSION_V03 ? version : null;
+  return version === PRICE_MODEL_VERSION_V02 || version === PRICE_MODEL_VERSION_V03 || version === PRICE_MODEL_VERSION_V03_UNITS ? version : null;
 }

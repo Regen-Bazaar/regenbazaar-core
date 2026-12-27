@@ -25,7 +25,7 @@ Celo and Arbitrum One; sales are not open yet.
 |---|---|---|
 | [`packages/contracts`](packages/contracts) | Solidity contracts of all generations, tests, ABIs, deployed addresses | [MIT](LICENSE-MIT) |
 | [`packages/impact-engine`](packages/impact-engine) | Impact Value, proof levels, price. TypeScript, no dependencies | [AGPL-3.0-or-later](LICENSE-AGPL-3.0) |
-| [`packages/impact-engine/methodology`](packages/impact-engine/methodology) | The methodology in words: [v0.2](packages/impact-engine/methodology/v0.2.md), a [card for each of the 34 actions](packages/impact-engine/methodology/cards/README.md), [changelog](packages/impact-engine/methodology/CHANGELOG.md) | [CC BY 4.0](LICENSE-CC-BY-4.0), credit "Regen Bazaar" |
+| [`packages/impact-engine/methodology`](packages/impact-engine/methodology) | The methodology in words: [v0.2](packages/impact-engine/methodology/v0.2.md), a [card for each of the 35 actions](packages/impact-engine/methodology/cards/README.md), [changelog](packages/impact-engine/methodology/CHANGELOG.md) | [CC BY 4.0](LICENSE-CC-BY-4.0), credit "Regen Bazaar" |
 
 The contracts are MIT so that anyone can build on them. The formula is AGPL: a service that runs a changed formula has to
 show its version.
@@ -34,14 +34,15 @@ show its version.
 
 ```
 IV                                = Σ units × AW × SM × ESM × S
-price of collected waste in USD   = kg × ESM × $0.30 × P × E
-price of other work in USD        = IV × $1 × P × E
+price in USD                      = Σ units × price of one unit × P × E
 ```
 
 `AW` is the weight of one unit of an action, `SM` the area factor, `ESM` the sensitivity of the place, `S` the share that
 survives (planted coral, for example). `P` is the factor of the proof level, from P1 (a public link) to P4 (a third-party
-measurement), and `E` rises to at most 1.5 with the declared costs of the work. Many weights are still our own assumptions,
-and each [card](packages/impact-engine/methodology/cards/README.md) says which ones.
+measurement), and `E` rises to at most 1.5 with the declared costs of the work. A unit of the price is a
+kilogram of waste, a living tree, an animal or an hour of one student:
+[the table](packages/impact-engine/methodology/v0.2.md#price) names the source of each price. Many weights are still our
+own assumptions, and each [card](packages/impact-engine/methodology/cards/README.md) says which ones.
 
 You need Node 22.6 or newer.
 
@@ -50,16 +51,16 @@ cd packages/impact-engine
 npm run example
 ```
 
-The sample is a cleanup of 380 kg and a class of 30 students:
+The sample is a cleanup of 380 kg and a two-hour lesson for 30 students:
 
 ```
 waste_collected_kg: 380 kg x AW 0.05 x SM 1 x ESM 1 x S 1 = 19
 students_taught: 30 students x AW 0.2 x SM 1 x ESM 1 x S 1 = 6
 Impact Value: 25 (v0.2-community-2026-09)
-Price at P2, no declared costs: $96 (v0.3-reference-2026-12)
+Price at P2, no declared costs: $99.84 (v0.3-units-2026-12)
 ```
 
-To check an impact from the marketplace, take its actions from the public catalogue
+To check an impact from the marketplace, take its `actions`, `context` and `proofLevel` from the public catalogue
 ([`/api/impact`](https://app.regenbazaar.com/api/impact)), put them in a JSON file shaped like the sample in
 [`examples/recompute.ts`](packages/impact-engine/examples/recompute.ts) and pass the file name to the script. Impacts whose
 methodology version starts with `v0.1` use the older formula, `computeImpactValue` in `src/score.ts`.

@@ -23,10 +23,18 @@ export interface ExtractedActionV02 {
   years?: number; // monitored years credited (carbon actions), default 1, max 20
   survivalRate?: number; // measured share that survived, 0..1 (mangroves, coral, trees)
   mangroveForm?: "tree" | "shrub";
-  // Cleanups: what the weight can be checked against. They do not enter the score or the price.
-  people?: number;
-  hours?: number; // hours each person worked
+  // Details of one kind of work (details.ts says which action has which). They do not enter the score, except `living`,
+  // which is a measured survival; some of them set the price.
+  people?: number; // who worked, came or received
+  hours?: number; // hours of one person
   bags?: number;
+  living?: number; // plants or corals alive at the last count
+  startedOn?: string; // day of planting, or the first day of care for restored land
+  checkedOn?: string; // day of the last count or visit
+  leaders?: number; // who led the lessons; vets for sterilisation and treatment
+  days?: number;
+  items?: number; // different things in one hygiene kit, dressings in one first-aid kit
+  kind?: string; // a variant from WORK_KINDS
   wasteTo?: "municipality" | "recycling" | "landfill" | "other" | "burned" | "left";
 }
 

@@ -17,6 +17,7 @@ sensitivity, proof that fits, open questions. Numbers match `packages/impact-eng
 | [Animals rescued](animals_rescued.md) | animal welfare | 0.5 per animals | assumption |
 | [Animals sterilised](animals_sterilized.md) | animal welfare | 0.3 per animals | assumption |
 | [Animals treated](animals_treated.md) | animal welfare | 0.2 per animals | assumption |
+| [Animals vaccinated](animals_vaccinated.md) | animal welfare | 0.2 per animals | assumption |
 | [Animals adopted](animals_adopted.md) | animal welfare | 0.6 per animals | assumption |
 | [Wildlife released](wildlife_released.md) | animal welfare | 0.8 per animals | assumption |
 | [Students taught](students_taught.md) | education | 0.2 per students | assumption |

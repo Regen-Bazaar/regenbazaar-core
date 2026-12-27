@@ -64,8 +64,14 @@ function creditedYears(a: ExtractedActionV02): number {
   return Math.min(Math.floor(y), MAX_CREDITED_YEARS);
 }
 
+/** The measured share that survived: given as a share, or as the number alive at the last count. */
+function measuredSurvival(a: ExtractedActionV02): number | undefined {
+  const living = num(a.living);
+  return living !== undefined && living >= 0 && a.quantity > 0 ? Math.min(living / a.quantity, 1) : num(a.survivalRate);
+}
+
 function lineSurvival(a: ExtractedActionV02, w: ActionWeightV02): number {
-  const measured = num(a.survivalRate);
+  const measured = measuredSurvival(a);
   if (measured !== undefined && measured >= 0 && measured <= 1) return measured;
   return w.s?.value ?? 1.0;
 }
@@ -83,7 +89,7 @@ export function computeImpactValueV02(
 
   // 1. validate, normalise units, convert to physical units, merge lines of the same action
   for (const a of Array.isArray(actions) ? actions : []) {
-    const w = a && typeof a.actionType === "string" ? ACTION_WEIGHTS_V02[a.actionType] : undefined;
+    const w = a && typeof a.actionType === "string" && Object.hasOwn(ACTION_WEIGHTS_V02, a.actionType) ? ACTION_WEIGHTS_V02[a.actionType] : undefined;
     if (!w) {
       flag("unknown_action", "action type is not in the v0.2 table; scores 0", String(a?.actionType ?? ""));
       continue;
@@ -125,7 +131,7 @@ export function computeImpactValueV02(
       flag("multi_year_claim", `${years} monitored years claimed; validator checks monitoring evidence`, a.actionType);
     }
     const s = lineSurvival(a, w);
-    const measured = num(a.survivalRate) !== undefined;
+    const measured = measuredSurvival(a) !== undefined;
     if (w.s && !measured) unmeasuredSurvival.add(a.actionType);
 
     const r = rows.get(a.actionType);

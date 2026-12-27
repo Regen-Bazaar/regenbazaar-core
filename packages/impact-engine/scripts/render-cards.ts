@@ -59,7 +59,7 @@ for (const [k, w] of Object.entries(ACTION_WEIGHTS_V02)) {
     `| Proof that fits | ${c.evidence} |`,
     `| SDG tags (contributes to) | ${w.sdg.join(", ")} |`,
     ...(w.iris ? [`| IRIS+ metric IDs (definitions, cited with attribution to the GIIN) | ${w.iris.join(", ")} |`] : []),
-    `| v0.1 value | ${v1.aw} per ${v1.unit} |`,
+    `| v0.1 value | ${v1 ? `${v1.aw} per ${v1.unit}` : "part of animals treated, 0.2"} |`,
     "",
     "## Open questions for experts",
     "",

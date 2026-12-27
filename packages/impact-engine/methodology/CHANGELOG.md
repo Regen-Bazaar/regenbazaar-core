@@ -1,6 +1,18 @@
 # Methodology changelog
 
-## Price model v0.3, 2026-12
+## Price model v0.3-units, 2026-12
+
+Points, weights and tables stay at v0.2, impacts already listed keep their price.
+
+| Item | Before | Now | Why |
+|---|---|---|---|
+| Price of every kind of work but waste | $1 per IV point | its own price per living plant, animal, hour of lessons, meal, kit | a point had no source: 1,000 trees cost a few dollars |
+| Planting | planted number | living plants after a year, limited by the area | paid for what lives |
+| Lessons | students | students × hours, up to 50 for one leader | two hours and forty hours are not the same work |
+| Vaccination of animals | inside "treated" | an action of its own, same points | different work, different price |
+| Work without a source | $1 per IV point | no price, not listed until a source is found | no invented prices |
+
+## Price model v0.3-reference, 2026-12
 
 Points, weights and tables stay at v0.2. Only the price changes, and only for impacts listed from now on.
 

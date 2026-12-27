@@ -2,8 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { computeImpactValueV02 } from "../src/score-v02.ts";
 import { computePriceV02, PRICE_MODEL_VERSION_V02 } from "../src/price-v02.ts";
-import { priceImpact, priceModelOf, PRICE_MODEL_VERSION_V03 } from "../src/price-v03.ts";
+import { priceImpact as priceBy, priceModelOf, PRICE_MODEL_VERSION_V03, type PriceModel } from "../src/price-v03.ts";
 import type { ProofLevel } from "../src/proof.ts";
+
+// The model of 26 December: impacts listed with it are repeated by it.
+const priceImpact = (iv: Parameters<typeof priceBy>[0], level: Parameters<typeof priceBy>[1], cost?: Parameters<typeof priceBy>[2], editions?: number, model: PriceModel = PRICE_MODEL_VERSION_V03) => priceBy(iv, level, cost, editions, model);
 
 const LEVELS: ProofLevel[] = ["P1", "P2", "P3", "P4"];
 const waste = (kg: number, more: object = {}) => ({ actionType: "waste_collected_kg", quantity: kg, unit: "kg", ...more });
