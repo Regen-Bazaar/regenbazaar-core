@@ -121,6 +121,8 @@ export const ACTION_WEIGHTS_V02: Record<string, ActionWeightV02> = {
   animals_rescued: { domain: "animal_welfare", inputUnit: "animals", scoredUnit: "animals", conversion: "none", aw: A(0.5, "v0.1 value"), sdg: ["SDG-15"] },
   animals_sterilized: { domain: "animal_welfare", inputUnit: "animals", scoredUnit: "animals", conversion: "none", aw: A(0.3, "v0.1 value; WOAH 7.7.18"), sdg: ["SDG-15"] },
   animals_treated: { domain: "animal_welfare", inputUnit: "animals", scoredUnit: "animals", conversion: "none", aw: A(0.2, "v0.1 value; ICAM welfare indicators"), sdg: ["SDG-15"] },
+  // Split from animals_treated on 2026-12-27 with the same weight, so points do not change; the price differs.
+  animals_vaccinated: { domain: "animal_welfare", inputUnit: "animals", scoredUnit: "animals", conversion: "none", aw: A(0.2, "v0.1 value of animals_treated, which held it before; WHO TRS 1012"), sdg: ["SDG-3", "SDG-15"] },
   animals_adopted: { domain: "animal_welfare", inputUnit: "animals", scoredUnit: "animals", conversion: "none", aw: A(0.6, "v0.1 value; WOAH 7.7.20"), sdg: ["SDG-15"] },
   wildlife_released: { domain: "animal_welfare", inputUnit: "animals", scoredUnit: "animals", conversion: "none", aw: A(0.8, "v0.1 value; IUCN/SSC 2013 gate"), sdg: ["SDG-15"] },
   // education

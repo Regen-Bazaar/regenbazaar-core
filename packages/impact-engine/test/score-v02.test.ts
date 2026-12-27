@@ -299,9 +299,9 @@ test("deterministic: same inputs give identical results", () => {
   assert.deepEqual(computeImpactValueV02(a, { esm: 1.2 }), computeImpactValueV02(a, { esm: 1.2 }));
 });
 
-test("table: same 34 actions as v0.1, every weight has a status and a source", () => {
-  assert.deepEqual(Object.keys(ACTION_WEIGHTS_V02).sort(), Object.keys(ACTION_WEIGHTS).sort());
-  assert.equal(Object.keys(ACTION_WEIGHTS_V02).length, 34);
+test("table: the 34 actions of v0.1 and animal vaccination, every weight has a status and a source", () => {
+  assert.deepEqual(Object.keys(ACTION_WEIGHTS_V02).filter((k) => k !== "animals_vaccinated").sort(), Object.keys(ACTION_WEIGHTS).sort());
+  assert.equal(Object.keys(ACTION_WEIGHTS_V02).length, 35);
   for (const [k, w] of Object.entries(ACTION_WEIGHTS_V02)) {
     assert.ok(["sourced", "derived", "assumption"].includes(w.aw.status), k);
     assert.ok(w.aw.source.length > 0, k);

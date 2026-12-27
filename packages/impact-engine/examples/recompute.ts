@@ -8,14 +8,14 @@ interface Input {
   actions: ExtractedActionV02[];
   context?: ImpactContextV02;
   proofLevel: ProofLevel;
-  /** The price model stored with a listed impact, "v0.3-reference-2026-12" for example. Without it: the current one. */
+  /** The price model stored with a listed impact, "v0.3-units-2026-12" for example. Without it: the current one. */
   priceModel?: string;
 }
 
 const sample: Input = {
   actions: [
     { actionType: "waste_collected_kg", quantity: 380, unit: "kg" },
-    { actionType: "students_taught", quantity: 30, unit: "students" },
+    { actionType: "students_taught", quantity: 30, unit: "students", kind: "extra", hours: 2 },
   ],
   proofLevel: "P2",
 };
@@ -30,5 +30,6 @@ for (const f of score.flags) console.log(`flag ${f.code}: ${f.detail}`);
 console.log(`Impact Value: ${score.impactValue} (${score.tablesVersion})`);
 const model = input.priceModel === undefined ? PRICE_MODEL_NOW : priceModelOf(input.priceModel);
 if (!model) throw new Error(`unknown price model ${input.priceModel}`);
-const price = priceImpact(score, input.proofLevel, null, 1, model);
+const price = priceImpact({ ...score, actions: input.actions, context: input.context }, input.proofLevel, null, 1, model);
+for (const n of price?.notes ?? []) console.log(`${n.actionType}: ${n.text}`);
 console.log(price ? `Price at ${input.proofLevel}, no declared costs: $${price.totalUsd} (${price.modelVersion})` : `${input.proofLevel} cannot be listed`);

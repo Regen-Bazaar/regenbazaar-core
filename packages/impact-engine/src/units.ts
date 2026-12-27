@@ -16,7 +16,7 @@ const FAMILIES: Record<string, Record<string, number>> = {
 const COUNT_SYNONYMS: Record<string, string[]> = {
   trees: ["tree", "saplings", "sapling", "seedlings", "seedling", "mangroves", "mangrove"],
   fragments: ["fragment", "corals", "coral", "colonies", "colony"],
-  animals: ["animal", "dogs", "dog", "cats", "cat", "strays", "pets"],
+  animals: ["animal", "dogs", "dog", "cats", "cat", "strays", "pets", "puppies", "kittens", "birds", "bird", "turtles", "turtle"],
   students: ["student", "children", "kids", "pupils", "pupil"],
   workshops: ["workshop", "sessions"],
   scholarships: ["scholarship"],
@@ -26,7 +26,7 @@ const COUNT_SYNONYMS: Record<string, string[]> = {
   people: ["person", "persons", "individuals", "individual"],
   loans: ["loan", "microloans", "microloan"],
   jobs: ["job", "fte"],
-  families: ["family", "households", "household"],
+  families: ["family", "households", "household", "foodpacks", "foodpack", "foodparcels", "foodparcel"],
   volunteers: ["volunteer"],
   women: ["woman"],
   events: ["event"],
