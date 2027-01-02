@@ -46,7 +46,7 @@ export const CARDS_V02: Record<string, CardText> = {
     definition: "Mass of waste removed from the environment, in kg. Unit definitions: Verra Plastic Standard Waste Collection Credit (1 t plastic), OBP (1 kg ocean-bound plastic), BVRio CCM v2.0 (1 t any solid waste). Evidence schema: Ocean Conservancy ICC data card, NOAA MDMAP.",
     represents: "Pollution removed from beaches, rivers and streets per kg. No public source values litter removal against carbon.",
     anchor: "None (v0.1 value 0.05 per kg kept). Implies 1 t of litter = 50 tCO2e-equivalent points, likely high relative to carbon.",
-    calc: "kg × 0.05 × ESM. Tonnes, grams and pounds are converted to kg first; \"bags\" cannot be converted and are flagged.",
+    calc: "kg × 0.05 × ESM. Tonnes, grams and pounds are converted to kg first; When no weight is given it is estimated from the bags, their size and what was in them, or from the people and the time, and shown as an estimate.",
     evidence: "P1 public post; P2 geotagged photos of bags and scale, two independent posts; P3 local authority or beach manager confirmation; P4 weighbridge or collection-point receipt.",
     questions: ["Value of 1 kg of litter removed relative to 1 tCO2e.", "Different values for plastic and other waste?", "Beaches refill: should repeated cleanups of the same site count fully?"],
     rubric: [1, 1, 2],

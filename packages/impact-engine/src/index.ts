@@ -17,3 +17,4 @@ export * from "./details.ts";
 export * from "./reference.ts";
 export * from "./work-check.ts";
 export * from "./weight-check.ts";
+export * from "./weight-estimate.ts";

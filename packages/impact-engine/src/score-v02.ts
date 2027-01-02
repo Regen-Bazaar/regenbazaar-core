@@ -52,6 +52,7 @@ interface Row {
   zeroed: boolean;
   shrub: boolean;
   measured: boolean; // every line gave a measured survival rate
+  estimated: boolean; // a line has our estimate instead of a number the maker gave
 }
 
 function num(x: unknown): number | undefined {
@@ -143,11 +144,12 @@ export function computeImpactValueV02(
       r.ha += ha;
       r.shrub ||= a.mangroveForm === "shrub";
       r.measured &&= measured;
+      r.estimated ||= !!a.weightFrom;
     } else {
       rows.set(a.actionType, {
         actionType: a.actionType, w, lines: 1, quantity: qty, units, sUnits: units * s, ha,
         aw: w.aw.value, awStatus: w.aw.status, awSource: w.aw.source, zeroed: !!w.parked,
-        shrub: a.mangroveForm === "shrub", measured,
+        shrub: a.mangroveForm === "shrub", measured, estimated: !!a.weightFrom,
       });
     }
   }
@@ -289,6 +291,7 @@ export function computeImpactValueV02(
       s: round(s),
       raw: round(raw),
       ...(physical ? { physical } : {}),
+      ...(r.estimated ? { estimated: true as const } : {}),
     });
   }
 

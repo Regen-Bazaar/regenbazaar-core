@@ -4,8 +4,8 @@
 import type { ExtractedActionV02 } from "./types-v02.ts";
 import { normaliseQuantity } from "./units.ts";
 
-/** Kilograms in one bag. Usual: MCS beach cleans 2023 and 2024. Limit: a full bag of a city crew holds 10 to 20 (Cruz 2020). */
-export const KG_PER_BAG = { usual: [3.6, 5.2], limit: 15 } as const;
+/** Kilograms in one bag. Usual: MCS beach cleans, from 2.4 in September 2025 to 5.2 in 2023. Limit: a full bag of a city crew holds 10 to 20 (Cruz 2020). */
+export const KG_PER_BAG = { usual: [2.4, 5.2], limit: 15 } as const;
 /** Kilograms one person collects in an hour. Usual: ICC 2024 Thailand at 2 to 3 hours (our assumption). Limit: professional crews (Cruz 2020). */
 export const KG_PER_PERSON_HOUR = { usual: 5, limit: 28 } as const;
 
@@ -23,6 +23,10 @@ export interface WasteClaim {
   personHours: number | null;
   peopleAssumed: boolean; // hours are known, the number of people is not: counted as one person
   places: WastePlace[];
+  /** What each comparison is made from. A line whose weight we estimated from its bags is left out of the comparison with
+   *  bags, one estimated from the time out of the one with the time: against itself it says nothing. */
+  forBags: { kg: number; bags: number };
+  forTime: { kg: number; personHours: number };
 }
 
 const pos = (x: unknown) => (typeof x === "number" && Number.isFinite(x) && x > 0 ? x : 0);
@@ -36,18 +40,28 @@ export function wasteClaim(actions: ExtractedActionV02[], volunteerHours?: numbe
   let personHours = 0;
   let peopleAssumed = false;
   const places = new Set<WastePlace>();
+  const forBags = { kg: 0, bags: 0 };
+  const forTime = { kg: 0, personHours: 0 };
   for (const a of lines) {
-    kg += pos(normaliseQuantity(pos(a.quantity), a.unit, "kg"));
+    const own = pos(normaliseQuantity(pos(a.quantity), a.unit, "kg"));
+    const ownHours = pos(a.hours) * (pos(a.people) || 1);
+    kg += own;
     bags += pos(a.bags);
-    if (pos(a.hours)) {
-      personHours += pos(a.hours) * (pos(a.people) || 1);
-      if (!pos(a.people)) peopleAssumed = true;
+    personHours += ownHours;
+    if (a.weightFrom !== "bags" && a.weightFrom !== "photos") {
+      forBags.kg += own;
+      forBags.bags += pos(a.bags);
+    }
+    if (a.weightFrom !== "time") {
+      forTime.kg += own;
+      forTime.personHours += ownHours;
+      if (ownHours && !pos(a.people)) peopleAssumed = true;
     }
     if (isWastePlace(a.wasteTo)) places.add(a.wasteTo);
   }
   // Volunteer hours declared as a cost are person-hours of the whole report: used only when the report is this cleanup alone.
-  if (!personHours && pos(volunteerHours) && actions.length === lines.length) personHours = pos(volunteerHours);
-  return { kg, bags: bags || null, personHours: personHours || null, peopleAssumed, places: [...places] };
+  if (!personHours && pos(volunteerHours) && actions.length === lines.length) personHours = forTime.personHours = pos(volunteerHours);
+  return { kg, bags: bags || null, personHours: personHours || null, peopleAssumed, places: [...places], forBags, forTime };
 }
 
 export type WeightVerdict = "fits" | "fast" | "high" | "unknown";
@@ -61,17 +75,19 @@ export interface WeightCheck {
 }
 
 export function checkWeight(c: WasteClaim): WeightCheck {
-  const byBags = c.bags
-    ? { usual: [c.bags * KG_PER_BAG.usual[0], c.bags * KG_PER_BAG.usual[1]] as [number, number], limit: c.bags * KG_PER_BAG.limit, over: c.kg > c.bags * KG_PER_BAG.limit }
+  const { bags } = c.forBags;
+  const { kg, personHours } = c.forTime;
+  const byBags = bags
+    ? { usual: [bags * KG_PER_BAG.usual[0], bags * KG_PER_BAG.usual[1]] as [number, number], limit: bags * KG_PER_BAG.limit, over: c.forBags.kg > bags * KG_PER_BAG.limit }
     : null;
-  const byTime = c.personHours
+  const byTime = personHours
     ? {
-        usual: c.personHours * KG_PER_PERSON_HOUR.usual,
-        limit: c.personHours * KG_PER_PERSON_HOUR.limit,
-        over: c.kg > c.personHours * KG_PER_PERSON_HOUR.limit,
-        pace: c.kg / c.personHours,
+        usual: personHours * KG_PER_PERSON_HOUR.usual,
+        limit: personHours * KG_PER_PERSON_HOUR.limit,
+        over: kg > personHours * KG_PER_PERSON_HOUR.limit,
+        pace: kg / personHours,
       }
     : null;
   const verdict: WeightVerdict = byBags?.over || byTime?.over ? "high" : byTime && byTime.pace > KG_PER_PERSON_HOUR.usual ? "fast" : byBags || byTime ? "fits" : "unknown";
-  return { verdict, byBags, byTime, peopleNeeded: byTime && c.peopleAssumed ? Math.ceil(c.kg / byTime.limit) : null };
+  return { verdict, byBags, byTime, peopleNeeded: byTime && c.peopleAssumed ? Math.ceil(kg / byTime.limit) : null };
 }
