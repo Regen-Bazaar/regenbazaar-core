@@ -1,5 +1,14 @@
 # Methodology changelog
 
+## Weight of a cleanup, 2027-01
+
+Points, weights, tables and prices per kilogram stay as they are. Impacts already listed keep their numbers.
+
+| Item | Before | Now | Why |
+|---|---|---|---|
+| Cleanup without a weight | scored 0 until the maker gave one | estimated from the bags, their size and content, or from people and time; marked as an estimate, proof level 2 at most | many cleanups count bags and never weigh them |
+| Usual weight of a bag | 3.6 to 5.2 kg | 2.4 to 5.2 kg | the Marine Conservation Society's total of September 2025 is 2.4 kg a bag |
+
 ## Price model v0.3-units, 2026-12
 
 Points, weights and tables stay at v0.2, impacts already listed keep their price.

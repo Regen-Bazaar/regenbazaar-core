@@ -13,7 +13,7 @@ test("50 kg in 1 h 20 min: too much for one person, possible for two", () => {
   assert.equal(unknown.verdict, "high");
   assert.equal(unknown.peopleNeeded, 2);
   assert.equal(unknown.byBags!.over, false);
-  assert.deepEqual(unknown.byBags!.usual.map(Math.round), [72, 104]);
+  assert.deepEqual(unknown.byBags!.usual.map(Math.round), [48, 104]);
 });
 
 test("60 kg in 3 bags is too much; 50 kg in 20 bags fits", () => {
@@ -42,4 +42,13 @@ test("volunteer hours of the cost count only when the report is this cleanup alo
 test("a report without a cleanup has nothing to check", () => {
   assert.equal(wasteClaim([{ actionType: "trees_planted", quantity: 10, unit: "trees", people: 3, hours: 2 }]), null);
   assert.equal(wasteClaim([]), null);
+});
+
+test("a line with our estimate is left out of the comparison it came from, the other lines are still checked", () => {
+  const fromBags = line(2.4, { bags: 1, weightFrom: "bags" });
+  const c = check([line(100, { bags: 1 }), fromBags]);
+  assert.deepEqual([c.verdict, c.byBags!.limit], ["high", 15]);
+  assert.equal(check([fromBags]).verdict, "unknown");
+  const t = check([line(100, { people: 1, hours: 1 }), line(18, { people: 5, hours: 2, weightFrom: "time" })]);
+  assert.deepEqual([t.verdict, t.byTime!.limit], ["high", 28]);
 });

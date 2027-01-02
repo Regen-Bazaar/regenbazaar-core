@@ -2,10 +2,13 @@
 // details: some of them set the price, others only help a validator check the number. Pure data and small readers.
 import type { ExtractedActionV02 } from "./types-v02.ts";
 import { isWastePlace } from "./weight-check.ts";
+import { isBagLitres, isWasteLoad, isWeightSource } from "./weight-estimate.ts";
 
-export type NumberDetail = "areaHa" | "living" | "hours" | "people" | "leaders" | "days" | "items" | "bags";
+export type NumberDetail = "areaHa" | "living" | "hours" | "people" | "leaders" | "days" | "items" | "bags" | "seenBags";
 export type DateDetail = "startedOn" | "checkedOn";
-export type DetailKey = NumberDetail | DateDetail | "kind" | "wasteTo";
+/** Answers about collected waste that are one of a few given values. */
+type WasteChoice = "wasteTo" | "bagLitres" | "wasteLoad" | "weightFrom";
+export type DetailKey = NumberDetail | DateDetail | "kind" | WasteChoice;
 
 export interface ActionDetails {
   priced: readonly DetailKey[]; // change the price; public, so anyone can repeat it
@@ -16,7 +19,7 @@ const LESSON = { priced: ["kind", "hours", "leaders"], check: [] } as const;
 const PLANTED = { priced: ["areaHa", "living", "startedOn", "checkedOn"], check: ["people", "days"] } as const;
 
 export const ACTION_DETAILS: Readonly<Record<string, ActionDetails>> = {
-  waste_collected_kg: { priced: [], check: ["people", "hours", "bags", "wasteTo"] },
+  waste_collected_kg: { priced: [], check: ["people", "hours", "bags", "seenBags", "bagLitres", "wasteLoad", "weightFrom", "wasteTo"] },
   trees_planted: PLANTED,
   mangroves_planted: PLANTED,
   coral_planted: { priced: ["living", "startedOn", "checkedOn"], check: [] },
@@ -37,7 +40,7 @@ export const ACTION_DETAILS: Readonly<Record<string, ActionDetails>> = {
 export const detailsOf = (actionType: string): ActionDetails => (Object.hasOwn(ACTION_DETAILS, actionType) ? ACTION_DETAILS[actionType]! : { priced: [], check: [] });
 
 /** The largest number a report may give; anything above is a typing mistake. `hours` is the time of one person. */
-export const DETAIL_LIMITS: Readonly<Record<NumberDetail, number>> = { areaHa: 1_000_000, living: 1_000_000, hours: 1_000, people: 100_000, leaders: 1_000, days: 366, items: 1_000, bags: 1_000_000 };
+export const DETAIL_LIMITS: Readonly<Record<NumberDetail, number>> = { areaHa: 1_000_000, living: 1_000_000, hours: 1_000, people: 100_000, leaders: 1_000, days: 366, items: 1_000, bags: 1_000_000, seenBags: 1_000 };
 
 /** The numbers a validator may lower one by one, and how they are read next to the action's name. */
 export const LOWERABLE: Partial<Record<DetailKey, string>> = { areaHa: "ha", living: "living", hours: "hours each", people: "people", leaders: "leaders", days: "days each" };
@@ -73,7 +76,7 @@ export const kindOf = (a: Pick<ExtractedActionV02, "actionType" | "kind">): Work
   return kinds && typeof a.kind === "string" && Object.hasOwn(kinds, a.kind) ? kinds[a.kind]! : null;
 };
 
-const SAID: Readonly<Record<Exclude<DetailKey, "kind" | "wasteTo">, (v: string) => string>> = {
+const SAID: Readonly<Record<Exclude<DetailKey, "kind" | "wasteTo" | "wasteLoad" | "weightFrom">, (v: string) => string>> = {
   areaHa: (v) => `${v} ha`,
   living: (v) => `${v} alive at the last count`,
   startedOn: (v) => `started ${v}`,
@@ -84,6 +87,8 @@ const SAID: Readonly<Record<Exclude<DetailKey, "kind" | "wasteTo">, (v: string) 
   days: (v) => `days: ${v}`,
   items: (v) => `things in one kit: ${v}`,
   bags: (v) => `bags: ${v}`,
+  seenBags: () => "", // read by us, not said by the maker
+  bagLitres: (v) => `litres in one bag: ${v}`,
 };
 /** What the impact maker answered about one action, in words, for the person or the model that checks it. */
 export function detailsText(a: ExtractedActionV02): string {
@@ -91,8 +96,11 @@ export function detailsText(a: ExtractedActionV02): string {
   return [...own.priced, ...own.check]
     .map((k) => {
       if (k === "kind") return kindOf(a)?.label ?? "";
-      const v = k === "wasteTo" ? undefined : a[k];
-      return v === undefined || k === "wasteTo" ? "" : SAID[k](typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: 4 }) : String(v));
+      if (k === "wasteTo" || k === "wasteLoad" || k === "weightFrom") return "";
+      // The size of bags that only the photos show is not the maker's answer either.
+      if (k === "bagLitres" && !a.bags) return "";
+      const v = a[k];
+      return v === undefined ? "" : SAID[k](typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: 4 }) : String(v));
     })
     .filter(Boolean)
     .join(", ");
@@ -121,6 +129,12 @@ export function readDetails(actionType: string, raw: Record<string, unknown>, to
     const v = raw[k];
     if (k === "wasteTo") {
       if (isWastePlace(v)) out.wasteTo = v;
+    } else if (k === "bagLitres") {
+      if (isBagLitres(v)) out.bagLitres = v;
+    } else if (k === "wasteLoad") {
+      if (isWasteLoad(v)) out.wasteLoad = v;
+    } else if (k === "weightFrom") {
+      if (isWeightSource(v)) out.weightFrom = v;
     } else if (k === "kind") {
       if (typeof v === "string" && kindOf({ actionType, kind: v })) out.kind = v;
     } else if (k === "startedOn" || k === "checkedOn") {

@@ -27,7 +27,11 @@ export interface ExtractedActionV02 {
   // which is a measured survival; some of them set the price.
   people?: number; // who worked, came or received
   hours?: number; // hours of one person
-  bags?: number;
+  bags?: number; // said by the maker
+  seenBags?: number; // counted in the photos when the maker gave no number
+  bagLitres?: 30 | 60 | 120; // how big one bag was
+  wasteLoad?: "light" | "mixed" | "heavy"; // what the bags held, read from the photos
+  weightFrom?: "bags" | "photos" | "time"; // set when the weight is our estimate: what it was worked out from
   living?: number; // plants or corals alive at the last count
   startedOn?: string; // day of planting, or the first day of care for restored land
   checkedOn?: string; // day of the last count or visit
@@ -94,6 +98,7 @@ export interface ActionBreakdownV02 {
   s: number;
   raw: number; // units * aw * sm * esm * s
   physical?: { amount: number; unit: string }; // e.g. tCO2e/yr for carbon rows
+  estimated?: true; // the quantity, or a part of it, is our estimate
 }
 
 export interface DomainScoreV02 {
