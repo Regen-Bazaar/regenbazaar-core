@@ -17,7 +17,7 @@ work. The formula here gives the impact its score, the Impact Value (IV), and it
 
 With this repository you can read the contracts and the formula, run their tests and recompute a score. The app built
 around this core (site, proof checks, partner programme) is developed in a private repository. The contracts are live on
-Celo and Arbitrum One; sales are not open yet.
+Celo and Arbitrum One.
 
 ## What is here
 
@@ -76,7 +76,7 @@ stay here as a record, with example purchases. Each contract keeps its own versi
 roles: [`packages/contracts/deployments`](packages/contracts/deployments).
 
 **Generation 5 on Celo mainnet (42220) and Arbitrum One (42161)**, deployed on 23 December 2026, paid in Circle USDC,
-source verified on [Sourcify](https://sourcify.dev) (exact match). Sales are not open yet.
+source verified on [Sourcify](https://sourcify.dev) (exact match).
 
 | Contract | Celo (42220) | Arbitrum One (42161) |
 |---|---|---|
